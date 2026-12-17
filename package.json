@@ -9,7 +9,7 @@
     "prebuild:data": "node scripts/sync-exif.mjs && node scripts/generate-schedule.mjs",
     "build:og": "node scripts/generate-og.mjs",
     "build:search": "npx pagefind --site dist/client",
-    "build": "rm -rf dist && npm run prebuild:data && npm run build:og && astro build && npm run build:search",
+    "build": "git checkout -- public && rm -rf dist && npm run prebuild:data && npm run build:og && astro build && npm run build:search",
     "build:fast": "astro build",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
