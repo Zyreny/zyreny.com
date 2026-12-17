@@ -203,7 +203,7 @@ collections:
     folder: src/content/articles
     create: true
     slug: "{{slug}}"
-    summary: "{{title}} ({{year}}-{{month}}-{{day}})"
+    summary: "{{title}} ({{date}})"
     fields:
       - { name: title, label: 標題, widget: string }
       - { name: slug, label: 網址代稱（小寫英數與連字號）, widget: string, required: false }
