@@ -7,6 +7,12 @@ backend:
   repo: Zyreny/zyreny.com
   branch: refactor # M5 正式上線時切換為 main
   base_url: https://cms-auth.zyreny.com # 部署 sveltia-cms-auth Worker 後填入實際網址
+  commit_messages:
+    create: "content({{collection}}): create {{slug}}"
+    update: "content({{collection}}): update {{slug}}"
+    delete: "content({{collection}}): delete {{slug}}"
+    uploadMedia: "content(media): upload {{path}}"
+    deleteMedia: "content(media): delete {{path}}"
 
 site_url: https://zyreny.com
 display_url: https://preview.zyreny.com
