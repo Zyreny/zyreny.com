@@ -1,0 +1,244 @@
+---
+import { slugifyTaxonomy } from '../../lib/content';
+
+interface TagEntry {
+  tag: string;
+  count: number;
+}
+
+interface Props {
+  tags: TagEntry[];
+  totalArticles: number;
+}
+
+const { tags, totalArticles } = Astro.props;
+---
+
+<div class="article-search-panel" data-article-search data-total-articles={totalArticles}>
+  <div class="search-bar-row">
+    <div class="search-input-box">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        class="search-input"
+        data-article-search-input
+        placeholder="搜尋文章標題、摘要或標籤…"
+        aria-label="搜尋文章標題、摘要或標籤"
+        autocomplete="off"
+      />
+      <button
+        type="button"
+        class="search-clear"
+        data-article-search-clear
+        aria-label="清除搜尋"
+        hidden
+      >
+        ×
+      </button>
+    </div>
+    <span class="search-status muted mono" data-article-search-status aria-live="polite">
+      共 {totalArticles} 篇文章
+    </span>
+  </div>
+
+  {
+    tags.length > 0 && (
+      <div class="tags-section">
+        <p class="strip-label">標籤</p>
+        <div class="tags-cloud" data-tag-cloud>
+          {tags.map(({ tag, count }) => (
+            <a
+              href={`/articles/tags/${slugifyTaxonomy(tag)}`}
+              class="tag"
+              data-tag-item={tag.toLowerCase()}
+            >
+              <span>#{tag}</span>
+              <span class="tag-count mono">{count}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  function initArticleSearch() {
+    const panels = document.querySelectorAll<HTMLElement>('[data-article-search]');
+    panels.forEach((panel) => {
+      if (panel.dataset.bound === 'true') return;
+      panel.dataset.bound = 'true';
+
+      const input = panel.querySelector<HTMLInputElement>('[data-article-search-input]');
+      const clearBtn = panel.querySelector<HTMLButtonElement>('[data-article-search-clear]');
+      const statusEl = panel.querySelector<HTMLElement>('[data-article-search-status]');
+      const tagItems = Array.from(panel.querySelectorAll<HTMLAnchorElement>('[data-tag-item]'));
+      const articleItems = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-article-list] [data-article-item]')
+      );
+      const emptyEl = document.querySelector<HTMLElement>('[data-article-search-empty]');
+      const total = Number(panel.dataset.totalArticles || articleItems.length);
+      if (!input) return;
+
+      const filter = () => {
+        const raw = input.value.trim().toLowerCase();
+        const terms = raw ? raw.split(/\s+/).filter(Boolean) : [];
+        if (clearBtn) clearBtn.hidden = terms.length === 0;
+
+        // 1. 即時篩選文章（比對標題、摘要與標籤）
+        let visibleArticles = 0;
+        for (const item of articleItems) {
+          const haystack = `${item.dataset.articleTitle || ''} ${item.dataset.articleSummary || ''} ${item.dataset.articleTags || ''}`;
+          const matched = terms.every((t) => haystack.includes(t));
+          item.hidden = !matched;
+          if (matched) {
+            item.setAttribute('data-reveal', 'visible');
+            visibleArticles++;
+          }
+        }
+
+        // 2. 同步篩選標籤雲（若無任何標籤直接符合關鍵字，保持全部標籤可見以便點選）
+        let matchedTags = 0;
+        for (const tagEl of tagItems) {
+          const name = tagEl.dataset.tagItem || '';
+          const hit = terms.length === 0 || terms.some((t) => name.includes(t));
+          if (hit) matchedTags++;
+        }
+        for (const tagEl of tagItems) {
+          const name = tagEl.dataset.tagItem || '';
+          tagEl.hidden =
+            terms.length > 0 && matchedTags > 0 && !terms.some((t) => name.includes(t));
+        }
+
+        if (statusEl) {
+          statusEl.textContent =
+            terms.length === 0
+              ? `共 ${total} 篇文章`
+              : `找到 ${visibleArticles} / ${total} 篇文章`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visibleArticles > 0 || terms.length === 0;
+        }
+      };
+
+      input.addEventListener('input', filter);
+      clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        filter();
+        input.focus();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initArticleSearch);
+</script>
+
+<style>
+  .article-search-panel {
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .search-bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .search-input-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex: 1 1 320px;
+    max-width: 520px;
+    padding: 0.52rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .search-input-box:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 0.9rem;
+    color: var(--color-text);
+    outline: none;
+  }
+
+  .search-clear {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 1.05rem;
+    line-height: 1;
+    padding: 0 0.15rem;
+  }
+
+  .search-clear:hover {
+    color: var(--color-text);
+  }
+
+  .search-status {
+    font-size: 0.8rem;
+  }
+
+  .tags-section {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .strip-label {
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.65rem;
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tags-cloud .tag {
+    gap: 0.35rem;
+  }
+
+  .tags-cloud .tag[hidden] {
+    display: none;
+  }
+
+  .tag-count {
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+</style>

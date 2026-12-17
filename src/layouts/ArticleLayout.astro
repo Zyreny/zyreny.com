@@ -6,7 +6,13 @@ import TableOfContents from '../components/article/TableOfContents.astro';
 import SeriesNav from '../components/article/SeriesNav.astro';
 import Attachments from '../components/article/Attachments.astro';
 import EngagementBar from '../components/interactive/EngagementBar.astro';
-import { formatDateZh, getEntrySlug, isPreviewMode, slugifyTaxonomy } from '../lib/content';
+import {
+  ARTICLE_CATEGORY_META,
+  formatDateZh,
+  getEntrySlug,
+  isPreviewMode,
+  slugifyTaxonomy,
+} from '../lib/content';
 import { estimateReadingTime } from '../lib/reading-time';
 import { siteSettings } from '../lib/settings';
 
@@ -24,6 +30,7 @@ interface Props {
 
 const { article, headings, seriesItems = [] } = Astro.props;
 const slug = getEntrySlug(article);
+const categoryMeta = ARTICLE_CATEGORY_META[article.data.category];
 const reading = estimateReadingTime(article.body || '');
 const preview = isPreviewMode();
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://zyreny.com';
@@ -59,6 +66,14 @@ const articleLd = {
     <header class="article-header">
       <div class="article-breadcrumb muted">
         <a href="/articles">← 返回文章列表</a>
+        {categoryMeta && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={`/articles/category/${article.data.category}`}>
+              {categoryMeta.label}
+            </a>
+          </>
+        )}
         {article.data.series && (
           <>
             <span aria-hidden="true">/</span>
@@ -105,15 +120,17 @@ const articleLd = {
 
       {
         article.data.cover && (
-          <figure class="article-cover">
-            <Picture
-              src={article.data.cover}
-              alt={article.data.coverAlt || article.data.title}
-              widths={[480, 960, 1600]}
-              sizes="(max-width: 768px) 100vw, 960px"
-              loading="eager"
-              fetchpriority="high"
-            />
+          <figure class="article-cover" data-parallax-frame data-scroll-scale>
+            <div class="article-cover-inner" data-parallax-img>
+              <Picture
+                src={article.data.cover}
+                alt={article.data.coverAlt || article.data.title}
+                widths={[480, 960, 1600]}
+                sizes="(max-width: 768px) 100vw, 960px"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
           </figure>
         )
       }
@@ -229,12 +246,19 @@ const articleLd = {
     display: grid;
     grid-template-columns: minmax(0, var(--prose-width)) minmax(220px, 1fr);
     gap: 3.25rem;
-    align-items: start;
+    align-items: stretch;
+  }
+
+  .article-sidebar {
+    align-self: stretch;
+    padding-top: 6rem;
   }
 
   .article-sidebar-sticky {
     position: sticky;
-    top: 5.5rem;
+    top: 8.5rem;
+    max-height: calc(100dvh - 10rem);
+    overflow-y: auto;
   }
 
   .article-footer-bar {
@@ -246,13 +270,18 @@ const articleLd = {
   @media (max-width: 1024px) {
     .article-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
+      gap: 1.75rem;
     }
     .article-sidebar {
       order: -1;
+      padding-top: 0;
+      position: sticky;
+      top: 5rem;
+      z-index: 30;
     }
     .article-sidebar-sticky {
       position: static;
+      max-height: calc(100dvh - 6.5rem);
     }
   }
 </style>

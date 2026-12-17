@@ -1,6 +1,7 @@
 ---
 title: （草稿測試）尚未完成的深度報導草稿
 slug: draft-isolation-test
+category: report
 date: 2026-12-16
 summary: 此篇為草稿隔離測試文件，只應出現在 preview.zyreny.com，絕不可出現在正式站。
 tags:

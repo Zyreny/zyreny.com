@@ -3,11 +3,14 @@
   --color-accent: #2885e2;
   --color-accent-hover: #1d6fc2;
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 11%, transparent);
+  --color-accent-glow: color-mix(in srgb, var(--color-accent) 22%, transparent);
   --color-bg: #fafafa;
   --color-surface: #ffffff;
+  --color-surface-elevated: color-mix(in srgb, var(--color-surface) 92%, var(--color-bg));
   --color-text: #111318;
   --color-text-muted: #59606d;
   --color-border: #e5e7eb;
+  --color-border-strong: color-mix(in srgb, var(--color-text) 16%, transparent);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Serif TC", Georgia, serif;
@@ -34,9 +37,10 @@
 
   --motion-scale: 1;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: calc(180ms * var(--motion-scale));
-  --duration-base: calc(360ms * var(--motion-scale));
-  --duration-slow: calc(640ms * var(--motion-scale));
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: calc(200ms * var(--motion-scale));
+  --duration-base: calc(420ms * var(--motion-scale));
+  --duration-slow: calc(760ms * var(--motion-scale));
 }
 
 @media (prefers-reduced-motion: reduce) {

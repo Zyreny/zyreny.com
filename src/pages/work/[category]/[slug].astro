@@ -95,8 +95,8 @@ const creativeWorkLd = {
       <h1 class="work-detail-title">{entry.data.title}</h1>
       {entry.data.summary && <p class="work-detail-lead muted">{entry.data.summary}</p>}
 
-      <dl class="work-spec-grid">
-        <div class="work-spec-item">
+      <dl class="work-spec-grid" data-reveal-group>
+        <div class="work-spec-item" data-reveal>
           <dt>日期</dt>
           <dd>{formatDateZh(entry.data.date)}</dd>
         </div>
@@ -104,12 +104,12 @@ const creativeWorkLd = {
         {
           category === 'tools' && (
             <>
-              <div class="work-spec-item">
+              <div class="work-spec-item" data-reveal>
                 <dt>狀態</dt>
                 <dd>{STATUS_LABELS[(entry as CollectionEntry<'tools'>).data.status]}</dd>
               </div>
               {(entry as CollectionEntry<'tools'>).data.stack.length > 0 && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>技術棧</dt>
                   <dd>{(entry as CollectionEntry<'tools'>).data.stack.join(' · ')}</dd>
                 </div>
@@ -122,19 +122,19 @@ const creativeWorkLd = {
           category === 'design' && (
             <>
               {(entry as CollectionEntry<'design'>).data.purpose && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>用途</dt>
                   <dd>{(entry as CollectionEntry<'design'>).data.purpose}</dd>
                 </div>
               )}
               {(entry as CollectionEntry<'design'>).data.client && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>委託方</dt>
                   <dd>{(entry as CollectionEntry<'design'>).data.client}</dd>
                 </div>
               )}
               {(entry as CollectionEntry<'design'>).data.software.length > 0 && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>軟體</dt>
                   <dd>{(entry as CollectionEntry<'design'>).data.software.join(' · ')}</dd>
                 </div>
@@ -147,13 +147,13 @@ const creativeWorkLd = {
           category === 'photography' && (
             <>
               {(entry as CollectionEntry<'photography'>).data.location && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>地點</dt>
                   <dd>{(entry as CollectionEntry<'photography'>).data.location}</dd>
                 </div>
               )}
               {(entry as CollectionEntry<'photography'>).data.gear && (
-                <div class="work-spec-item">
+                <div class="work-spec-item" data-reveal>
                   <dt>器材</dt>
                   <dd>{(entry as CollectionEntry<'photography'>).data.gear}</dd>
                 </div>
@@ -192,15 +192,17 @@ const creativeWorkLd = {
 
       {
         entry.data.cover && (
-          <figure class="work-hero-media" data-parallax="24">
-            <Picture
-              src={entry.data.cover}
-              alt={entry.data.coverAlt || entry.data.title}
-              widths={[480, 960, 1600]}
-              sizes="(max-width: 768px) 100vw, 1080px"
-              loading="eager"
-              fetchpriority="high"
-            />
+          <figure class="work-hero-media" data-parallax-frame data-scroll-scale>
+            <div class="work-hero-parallax" data-parallax-img>
+              <Picture
+                src={entry.data.cover}
+                alt={entry.data.coverAlt || entry.data.title}
+                widths={[480, 960, 1600]}
+                sizes="(max-width: 768px) 100vw, 1080px"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </div>
           </figure>
         )
       }
@@ -212,6 +214,7 @@ const creativeWorkLd = {
           items={(entry as CollectionEntry<'photography'>).data.photos}
           showExif={true}
           columns={2}
+          rhythm="editorial"
         />
       )
     }

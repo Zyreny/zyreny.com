@@ -12,7 +12,6 @@ const EXP_TYPE_LABEL: Record<string, string> = {
   other: '經歷',
 };
 
-// 簡易將 longBio 的段落與粗體轉為乾淨 HTML（不引入額外 Markdown parser）
 function renderBioHtml(text: string): string {
   const escaped = text
     .replace(/&/g, '&amp;')
@@ -30,21 +29,31 @@ function renderBioHtml(text: string): string {
     )
     .join('');
 }
+
+let sectionCounter = 0;
+const nextIndex = () => String(++sectionCounter).padStart(2, '0');
 ---
 
 <BaseLayout title="關於與經歷" description={profileSettings.shortBio}>
+  <div class="about-backdrop" aria-hidden="true">
+    <div class="about-bg-grid" data-parallax="36"></div>
+    <div class="about-orb" data-parallax="54" data-parallax-x="-22"></div>
+  </div>
+
   <div class="about-page container" data-pagefind-body>
-    <header class="about-hero" data-reveal>
+    <header class="about-hero">
       <div class="about-intro">
         <span class="eyebrow">ABOUT</span>
         <h1>{profileSettings.name}</h1>
-        {profileSettings.location && <p class="about-location muted">{profileSettings.location}</p>}
+        {profileSettings.location && (
+          <p class="about-location muted">{profileSettings.location}</p>
+        )}
         <div class="about-bio prose" set:html={renderBioHtml(profileSettings.longBio)} />
       </div>
 
       {
         profileSettings.avatar && (
-          <div class="about-avatar">
+          <div class="about-avatar" data-parallax="18">
             <Picture
               src={profileSettings.avatar}
               alt={`${profileSettings.name} 頭像`}
@@ -58,14 +67,35 @@ function renderBioHtml(text: string): string {
     </header>
 
     {
-      profileSettings.skills.length > 0 && (
-        <section class="about-section" data-reveal>
-          <div class="section-header">
-            <h2 class="section-title">專長與關注領域</h2>
+      profileSettings.interests.length > 0 && (
+        <section class="about-section" id="interests">
+          <div class="section-header" data-reveal data-scroll-heading>
+            <div class="section-title-group">
+              <span class="section-index">{nextIndex()}</span>
+              <h2 class="section-title">興趣</h2>
+            </div>
           </div>
-          <div class="skills-list">
-            {profileSettings.skills.map((skill) => (
-              <span class="skill-chip">{skill}</span>
+          <div class="chips-list" data-reveal-group>
+            {profileSettings.interests.map((item) => (
+              <span class="about-chip" data-reveal>{item}</span>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      profileSettings.focusAreas.length > 0 && (
+        <section class="about-section" id="focus">
+          <div class="section-header" data-reveal data-scroll-heading>
+            <div class="section-title-group">
+              <span class="section-index">{nextIndex()}</span>
+              <h2 class="section-title">關注領域</h2>
+            </div>
+          </div>
+          <div class="chips-list" data-reveal-group>
+            {profileSettings.focusAreas.map((area) => (
+              <span class="about-chip about-chip-focus" data-reveal>{area}</span>
             ))}
           </div>
         </section>
@@ -73,35 +103,45 @@ function renderBioHtml(text: string): string {
     }
 
     <section class="about-section" id="experience">
-      <div class="section-header" data-reveal>
-        <h2 class="section-title">經歷與紀錄</h2>
+      <div class="section-header" data-reveal data-scroll-heading>
+        <div class="section-title-group">
+          <span class="section-index">{nextIndex()}</span>
+          <h2 class="section-title">經歷與紀錄</h2>
+        </div>
       </div>
 
-      <ol class="timeline">
-        {
-          experienceSettings.items.map((item) => (
-            <li class="timeline-item" data-reveal>
-              <div class="timeline-period muted">{item.period || '—'}</div>
-              <div class="timeline-content">
-                <div class="timeline-head">
-                  <span class="timeline-type">{EXP_TYPE_LABEL[item.type] ?? '經歷'}</span>
-                  {item.org && <span class="muted">{item.org}</span>}
+      <div class="timeline-wrapper" data-timeline-track>
+        <div class="timeline-line" aria-hidden="true">
+          <div class="timeline-line-fill"></div>
+        </div>
+
+        <ol class="timeline" data-reveal-group>
+          {
+            experienceSettings.items.map((item) => (
+              <li class="timeline-item" data-reveal>
+                <span class="timeline-node" aria-hidden="true"></span>
+                <div class="timeline-period muted mono">{item.period || '—'}</div>
+                <div class="timeline-content">
+                  <div class="timeline-head">
+                    <span class="timeline-type">{EXP_TYPE_LABEL[item.type] ?? '經歷'}</span>
+                    {item.org && <span class="muted">{item.org}</span>}
+                  </div>
+                  <h3 class="timeline-title">
+                    {item.url ? (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        {item.title} ↗
+                      </a>
+                    ) : (
+                      item.title
+                    )}
+                  </h3>
+                  {item.summary && <p class="timeline-summary muted">{item.summary}</p>}
                 </div>
-                <h3 class="timeline-title">
-                  {item.url ? (
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      {item.title} ↗
-                    </a>
-                  ) : (
-                    item.title
-                  )}
-                </h3>
-                {item.summary && <p class="timeline-summary muted">{item.summary}</p>}
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
     </section>
 
     <ContactSection />
@@ -109,7 +149,46 @@ function renderBioHtml(text: string): string {
 </BaseLayout>
 
 <style>
+  .about-backdrop {
+    position: relative;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .about-bg-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 440px;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-border) 50%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 50%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 20%, black 10%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 20%, black 10%, transparent 80%);
+    z-index: 0;
+  }
+
+  .about-orb {
+    position: absolute;
+    top: -90px;
+    right: max(-60px, calc(50% - 620px));
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0%,
+      transparent 70%
+    );
+    z-index: 0;
+  }
+
   .about-page {
+    position: relative;
+    z-index: 1;
     padding-top: var(--space-7);
   }
 
@@ -121,12 +200,12 @@ function renderBioHtml(text: string): string {
   }
 
   .about-intro h1 {
-    margin-top: 0.75rem;
-    font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+    margin-top: 0.85rem;
+    font-size: clamp(2.2rem, 4.8vw, 3.4rem);
   }
 
   .about-location {
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
     font-size: 0.92rem;
   }
 
@@ -153,18 +232,53 @@ function renderBioHtml(text: string): string {
     margin-top: var(--space-8);
   }
 
-  .skills-list {
+  .chips-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
   }
 
-  .skill-chip {
-    padding: 0.45rem 0.95rem;
+  .about-chip {
+    padding: 0.5rem 1.1rem;
     border-radius: 999px;
     border: 1px solid var(--color-border);
     background: var(--color-surface);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
+    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  }
+
+  .about-chip:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .about-chip-focus {
+    border-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+  }
+
+  .timeline-wrapper {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 5px;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--color-border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .timeline-line-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--color-accent);
+    transform-origin: top center;
+    transform: scaleY(0);
   }
 
   .timeline {
@@ -174,10 +288,11 @@ function renderBioHtml(text: string): string {
   }
 
   .timeline-item {
+    position: relative;
     display: grid;
-    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-columns: 165px minmax(0, 1fr);
     gap: 1.5rem;
-    padding-block: 1.5rem;
+    padding-block: 1.65rem;
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -185,8 +300,32 @@ function renderBioHtml(text: string): string {
     padding-top: 0;
   }
 
+  .timeline-node {
+    position: absolute;
+    left: calc(-2rem + 1px);
+    top: 1.95rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+  }
+
+  .timeline-item:first-child .timeline-node {
+    top: 0.35rem;
+  }
+
+  .timeline-item.is-active .timeline-node {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 5px var(--color-accent-soft);
+  }
+
   .timeline-period {
-    font-family: var(--font-mono);
     font-size: 0.84rem;
     padding-top: 0.2rem;
   }
@@ -206,7 +345,7 @@ function renderBioHtml(text: string): string {
 
   .timeline-title {
     margin-top: 0.35rem;
-    font-size: 1.12rem;
+    font-size: 1.14rem;
   }
 
   .timeline-title a {

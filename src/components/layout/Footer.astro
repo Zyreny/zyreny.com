@@ -1,5 +1,5 @@
 ---
-import { siteSettings, socialSettings } from '../../lib/settings';
+import { siteSettings, socialSettings } from "../../lib/settings";
 
 const visibleLinks = socialSettings.links.filter((l) => l.visible);
 ---
@@ -9,48 +9,58 @@ const visibleLinks = socialSettings.links.filter((l) => l.visible);
     <div class="footer-brand">
       <p class="footer-title">{siteSettings.title}</p>
       <p class="footer-desc muted">{siteSettings.description}</p>
-      {
-        socialSettings.email && (
-          <a href={`mailto:${socialSettings.email}`} class="footer-email">
-            {socialSettings.email}
-          </a>
-        )
-      }
     </div>
 
     <div class="footer-columns">
       <div class="footer-col">
         <p class="footer-col-title">導覽</p>
         <ul>
-          <li><a href="/">首頁</a></li>
-          <li><a href="/work">作品集</a></li>
-          <li><a href="/articles">文章</a></li>
-          <li><a href="/about">關於與經歷</a></li>
-          <li><a href="/rss.xml">RSS 訂閱</a></li>
+          <li>
+            <a href="/">首頁</a>
+          </li>
+          <li>
+            <a href="/work">作品集</a>
+          </li>
+          <li>
+            <a href="/articles">文章</a>
+          </li>
+          <li>
+            <a href="/about">關於與經歷</a>
+          </li>
+          <li>
+            <a href="/rss.xml">RSS 訂閱</a>
+          </li>
         </ul>
       </div>
 
       <div class="footer-col">
         <p class="footer-col-title">聯絡與社群</p>
         <ul>
-          {
-            visibleLinks.map((link) => (
+          {visibleLinks.map((link) => {
+            const isExternal = !link.url.startsWith("mailto:");
+            return (
               <li>
-                <a href={link.url} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={link.url}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                >
                   {link.label} ↗
                 </a>
               </li>
-            ))
-          }
-          {
-            socialSettings.substackUrl && (
-              <li>
-                <a href={socialSettings.substackUrl} target="_blank" rel="noopener noreferrer">
-                  Substack 電子報 ↗
-                </a>
-              </li>
-            )
-          }
+            );
+          })}
+          {socialSettings.substackUrl && (
+            <li>
+              <a
+                href={socialSettings.substackUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Substack 電子報 ↗
+              </a>
+            </li>
+          )}
         </ul>
       </div>
     </div>
@@ -58,7 +68,6 @@ const visibleLinks = socialSettings.links.filter((l) => l.visible);
 
   <div class="container footer-bottom">
     <span class="muted">{siteSettings.copyright}</span>
-    <span class="muted">Built with Astro on Cloudflare</span>
   </div>
 </footer>
 
@@ -87,19 +96,6 @@ const visibleLinks = socialSettings.links.filter((l) => l.visible);
     margin-top: 0.5rem;
     font-size: 0.9rem;
     max-width: 38ch;
-  }
-
-  .footer-email {
-    display: inline-block;
-    margin-top: 1rem;
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--color-accent);
-    text-decoration: none;
-  }
-
-  .footer-email:hover {
-    text-decoration: underline;
   }
 
   .footer-columns {

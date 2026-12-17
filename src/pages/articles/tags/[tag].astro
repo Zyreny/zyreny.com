@@ -23,7 +23,7 @@ const { tag, items } = Astro.props;
 ---
 
 <BaseLayout title={`標籤：#${tag}`} description={`所有標記 #${tag} 的文章。`}>
-  <section class="page-head container" data-reveal>
+  <section class="page-head container">
     <a href="/articles" class="back-link muted">← 返回所有文章</a>
     <span class="eyebrow">TAG</span>
     <h1>#{tag}</h1>

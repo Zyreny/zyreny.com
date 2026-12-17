@@ -19,7 +19,8 @@ export const profileSchema = z.object({
   avatar: optionalString,
   shortBio: z.string().default(''),
   longBio: z.string().default(''),
-  skills: z.array(z.string()).default([]),
+  interests: z.array(z.string()).default([]),
+  focusAreas: z.array(z.string()).default([]),
 });
 
 export const experienceSchema = z.object({
@@ -57,6 +58,16 @@ export const socialSchema = z.object({
 export const homeSchema = z.object({
   heroEyebrow: z.string().default(''),
   heroHeading: z.string().default('Zyreny'),
+  marqueeRow1: z.array(z.string()).default([]),
+  marqueeRow2: z.array(z.string()).default([]),
+  disciplines: z
+    .object({
+      tools: optionalString,
+      design: optionalString,
+      photography: optionalString,
+      articles: optionalString,
+    })
+    .default({}),
   featuredWorkLimit: z.coerce.number().int().positive().default(6),
   latestArticleLimit: z.coerce.number().int().positive().default(4),
   featuredOrder: z

@@ -1,46 +1,44 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import WorkCard from '../../components/work/WorkCard.astro';
-import WorkFilter from '../../components/work/WorkFilter.astro';
-import { getAllWorks, type WorkCategory } from '../../lib/content';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkCard from "../../components/work/WorkCard.astro";
+import WorkFilter from "../../components/work/WorkFilter.astro";
+import { getAllWorks, type WorkCategory } from "../../lib/content";
 
 const works = await getAllWorks();
 
-const counts: Record<WorkCategory | 'all', number> = {
+const counts: Record<WorkCategory | "all", number> = {
   all: works.length,
-  tools: works.filter((w) => w.category === 'tools').length,
-  design: works.filter((w) => w.category === 'design').length,
-  photography: works.filter((w) => w.category === 'photography').length,
-  articles: works.filter((w) => w.category === 'articles').length,
+  tools: works.filter((w) => w.category === "tools").length,
+  design: works.filter((w) => w.category === "design").length,
+  photography: works.filter((w) => w.category === "photography").length,
+  articles: works.filter((w) => w.category === "articles").length,
 };
 ---
 
 <BaseLayout
   title="作品集"
-  description="收錄 Zyreny 的小工具、平面設計、攝影系列與精選報導文章。"
+  description="收錄 Zyreny 的程式、設計、攝影系列與精選文章作品。"
 >
-  <section class="page-head container" data-reveal>
+  <section class="page-head container">
     <span class="eyebrow">WORK</span>
     <h1>作品集</h1>
     <p class="muted page-lead">
-      涵蓋網頁小工具、平面設計、按系列策展的攝影影像，以及精選的學術報告與深度報導。
+      涵蓋網頁程式、設計、按系列策展的攝影影像，以及精選的文章作品。
     </p>
   </section>
 
   <section class="container">
     <WorkFilter active="all" counts={counts} />
 
-    {
-      works.length > 0 ? (
-        <div class="work-grid">
-          {works.map((item, idx) => (
-            <WorkCard item={item} priority={idx < 2} />
-          ))}
-        </div>
-      ) : (
-        <p class="muted">目前尚未有公開作品。</p>
-      )
-    }
+    {works.length > 0 ? (
+      <div class="work-grid" data-reveal-group data-parallax-stagger-grid>
+        {works.map((item, idx) => (
+          <WorkCard item={item} priority={idx < 2} />
+        ))}
+      </div>
+    ) : (
+      <p class="muted">目前尚未有公開作品。</p>
+    )}
   </section>
 </BaseLayout>
 

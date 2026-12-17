@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#0B0D11" />
+  <circle cx="1280" cy="180" r="380" fill="url(#g)" />
+  <g stroke="#222834" stroke-width="1.5">
+    <rect x="180" y="180" width="1240" height="640" rx="22" />
+    <path d="M180 340H1420M593 340V820M1006 340V820" />
+  </g>
+  <circle cx="240" cy="260" r="10" fill="#2885E2" />
+  <path d="M276 260H540" stroke="#F1F3F5" stroke-width="8" stroke-linecap="round" />
+  <rect x="240" y="410" width="290" height="130" rx="14" fill="#12161D" stroke="#2885E2" stroke-width="2" />
+  <path d="M280 460H440M280 495H390" stroke="#F1F3F5" stroke-width="6" stroke-linecap="round" />
+  <rect x="653" y="410" width="290" height="130" rx="14" fill="#12161D" stroke="#222834" stroke-width="2" />
+  <path d="M693 460H853M693 495H803" stroke="#98A1B0" stroke-width="6" stroke-linecap="round" />
+  <rect x="1066" y="410" width="290" height="130" rx="14" fill="#12161D" stroke="#222834" stroke-width="2" />
+  <path d="M1106 460H1266M1106 495H1216" stroke="#98A1B0" stroke-width="6" stroke-linecap="round" />
+  <path d="M530 475H653M943 475H1066" stroke="#2885E2" stroke-width="3" stroke-dasharray="6 8" />
+  <rect x="240" y="600" width="1116" height="150" rx="14" fill="#12161D" stroke="#222834" stroke-width="1.5" />
+  <path d="M292 658H880M292 700H680" stroke="#59606D" stroke-width="6" stroke-linecap="round" />
+  <rect x="1140" y="646" width="164" height="56" rx="28" fill="#2885E2" />
+  <defs>
+    <radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1280 180) rotate(90) scale(380)">
+      <stop stop-color="#2885E2" stop-opacity="0.24" />
+      <stop offset="1" stop-color="#2885E2" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+</svg>

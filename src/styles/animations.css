@@ -1,24 +1,189 @@
-/* 極簡分層進場動畫（由 scroll-reveal.ts 切換 data-revealed） */
+/* 分層極簡動畫原語（全數受 --motion-scale 與 prefers-reduced-motion 控制） */
+
+/* 0. 整個頁面內容統一平滑滑入（取代首屏零碎逐元素進場） */
+@keyframes page-content-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(18px * var(--motion-scale)), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-main {
+  animation: page-content-enter calc(520ms * var(--motion-scale)) var(--ease-expo) backwards;
+}
+
+/* 1. 基礎淡入與柔焦位移（fade-up） */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(calc(16px * var(--motion-scale)));
+  transform: translate3d(0, calc(20px * var(--motion-scale)), 0);
+  filter: blur(calc(3px * var(--motion-scale)));
   transition:
-    opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
+    opacity var(--duration-slow) var(--ease-expo),
+    transform var(--duration-slow) var(--ease-expo),
+    filter var(--duration-slow) var(--ease-expo);
+  transition-delay: calc(var(--stagger-i, 0) * 75ms * var(--motion-scale));
   will-change: opacity, transform;
 }
 
 [data-reveal="visible"],
 .no-js [data-reveal] {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0);
+  filter: none;
   will-change: auto;
 }
 
+/* 2. 編輯風遮罩滑出（適用於大標題與展示區） */
+[data-reveal-kind="mask"] {
+  opacity: 0.001;
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, calc(26px * var(--motion-scale)), 0);
+  filter: none;
+  transition:
+    opacity var(--duration-base) var(--ease-expo),
+    clip-path calc(860ms * var(--motion-scale)) var(--ease-expo),
+    transform calc(860ms * var(--motion-scale)) var(--ease-expo);
+  transition-delay: calc(var(--stagger-i, 0) * 85ms * var(--motion-scale));
+}
+
+[data-reveal-kind="mask"][data-reveal="visible"] {
+  opacity: 1;
+  clip-path: inset(0 0 0% 0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* 3. 水平建築細線展開 */
+[data-reveal-kind="line"] {
+  opacity: 1;
+  filter: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform calc(900ms * var(--motion-scale)) var(--ease-expo);
+}
+
+[data-reveal-kind="line"][data-reveal="visible"] {
+  transform: scaleX(1);
+}
+
+/* 4. 視差影像容器與捲動縮放 */
+[data-parallax-frame] {
+  overflow: hidden;
+}
+
+[data-parallax-img],
+[data-scroll-scale] {
+  will-change: transform;
+}
+
+/* 4b. 捲動驅動雙向動態文字帶（瑞士極簡風格） */
+.scroll-marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 55%, var(--color-bg));
+  user-select: none;
+}
+
+.marquee-row {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.marquee-row + .marquee-row {
+  margin-top: 0.65rem;
+}
+
+.marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 1.35vw, 1.02rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text-muted) 78%, transparent);
+}
+
+.marquee-row-accent .marquee-track {
+  color: color-mix(in srgb, var(--color-text) 85%, transparent);
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.marquee-sep {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.85;
+}
+
+/* 5. 捲動提示呼吸線 */
+@keyframes scroll-cue-pulse {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+/* 6. View Transitions 細膩過渡 */
+::view-transition-old(root) {
+  animation: calc(220ms * var(--motion-scale)) var(--ease-out) both fade-out-subtle;
+}
+
+::view-transition-new(root) {
+  animation: calc(320ms * var(--motion-scale)) var(--ease-expo) both fade-in-subtle;
+}
+
+@keyframes fade-out-subtle {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fade-in-subtle {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
+  .page-main {
+    animation: none !important;
+  }
+  [data-reveal],
+  [data-reveal-kind="mask"],
+  [data-reveal-kind="line"],
+  [data-scroll-scale],
+  [data-parallax-img] {
     opacity: 1 !important;
+    clip-path: none !important;
     transform: none !important;
+    filter: none !important;
     transition: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }

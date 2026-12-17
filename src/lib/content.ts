@@ -2,17 +2,44 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { homeSettings } from './settings';
 
 export type WorkCategory = 'tools' | 'design' | 'photography' | 'articles';
+export type ArticleCategory = 'report' | 'opinion' | 'art' | 'tech' | 'essay';
+
+export const ARTICLE_CATEGORY_META: Record<
+  ArticleCategory,
+  { label: string; description: string }
+> = {
+  report: {
+    label: '報導',
+    description: '深度報導、專題調查與學術研究整理。',
+  },
+  opinion: {
+    label: '觀點',
+    description: '對科技、設計、社會與議題的觀察與評論。',
+  },
+  art: {
+    label: '藝術',
+    description: '平面設計、視覺系統、攝影美學與創作思考。',
+  },
+  tech: {
+    label: '技術',
+    description: '網頁前端、系統架構、工具開發與實作紀錄。',
+  },
+  essay: {
+    label: '隨筆',
+    description: '日常思考、閱讀筆記與階段性生活紀錄。',
+  },
+};
 
 export const WORK_CATEGORY_META: Record<
   WorkCategory,
   { label: string; description: string }
 > = {
   tools: {
-    label: '小工具',
+    label: '程式',
     description: '網頁應用、開發工具與實驗性程式作品。',
   },
   design: {
-    label: '平面設計',
+    label: '設計',
     description: '視覺識別、海報排版與 UI/UX 設計作品。',
   },
   photography: {
@@ -20,7 +47,7 @@ export const WORK_CATEGORY_META: Record<
     description: '以系列策展的紀實與街頭影像記錄。',
   },
   articles: {
-    label: '文章與報導',
+    label: '文章',
     description: '精選的學術報告、專題研究與深度報導文章。',
   },
 };

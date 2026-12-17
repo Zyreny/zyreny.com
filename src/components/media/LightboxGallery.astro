@@ -12,31 +12,42 @@ interface Props {
   items: GalleryItem[];
   showExif?: boolean;
   columns?: 1 | 2;
+  rhythm?: 'editorial' | 'grid';
 }
 
-const { items, showExif = false, columns = 2 } = Astro.props;
+const { items, showExif = false, columns = 2, rhythm = 'grid' } = Astro.props;
+const total = items.length;
 ---
 
 {
-  items.length > 0 && (
+  total > 0 && (
     <div
-      class:list={['gallery-grid', `cols-${columns}`]}
+      class:list={['gallery-grid', `cols-${columns}`, `rhythm-${rhythm}`]}
       data-pswp-gallery
+      data-reveal-group
+      data-parallax-stagger-grid={columns === 2 ? '' : undefined}
     >
       {items.map((item, idx) => {
+        const isHeroSpan = rhythm === 'editorial' && (idx === 0 || idx % 3 === 0);
         const img = buildResponsiveImageProps(item.src, {
-          widths: [480, 960, 1600],
-          sizes: columns === 1 ? '(max-width: 768px) 100vw, 1080px' : '(max-width: 768px) 100vw, 540px',
+          widths: isHeroSpan ? [480, 960, 1600] : [480, 960],
+          sizes: isHeroSpan || columns === 1 ? '(max-width: 768px) 100vw, 1080px' : '(max-width: 768px) 100vw, 540px',
           zoomWidth: 2000,
         });
         const exif = showExif ? getPhotoExif(item.src) : undefined;
         const exifText = showExif ? formatExifSummary(exif) : '';
         const number = idx + 1;
         return (
-          <figure class="gallery-item" id={`photo-${number}`} data-reveal>
+          <figure
+            class:list={['gallery-item', { 'is-span-full': isHeroSpan }]}
+            id={`photo-${number}`}
+            data-reveal={isHeroSpan ? undefined : ''}
+            data-scroll-scale={isHeroSpan ? '' : undefined}
+          >
             <a
               href={img.zoomSrc}
               class="gallery-trigger"
+              data-parallax-frame
               data-pswp-src={img.zoomSrc}
               data-pswp-width={exif?.width || 1600}
               data-pswp-height={exif?.height || 1067}
@@ -53,12 +64,17 @@ const { items, showExif = false, columns = 2 } = Astro.props;
                 alt={item.alt || item.caption || `作品圖片 #${number}`}
                 loading={idx < 2 ? 'eager' : 'lazy'}
                 decoding="async"
+                data-parallax-img
               />
+              <span class="gallery-badge" aria-hidden="true">
+                <span class="mono">{String(number).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+                <span class="gallery-zoom-icon">+</span>
+              </span>
             </a>
             {(item.caption || exifText) && (
               <figcaption class="gallery-caption">
                 {item.caption && <span class="gallery-caption-text">{item.caption}</span>}
-                {exifText && <span class="gallery-exif">{exifText}</span>}
+                {exifText && <span class="gallery-exif mono">{exifText}</span>}
               </figcaption>
             )}
           </figure>
@@ -71,8 +87,8 @@ const { items, showExif = false, columns = 2 } = Astro.props;
 <style>
   .gallery-grid {
     display: grid;
-    gap: 1.5rem;
-    margin-block: 2.25rem;
+    gap: 1.75rem 1.5rem;
+    margin-block: 2.5rem;
   }
 
   .gallery-grid.cols-2 {
@@ -86,46 +102,91 @@ const { items, showExif = false, columns = 2 } = Astro.props;
   .gallery-item {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.7rem;
+  }
+
+  .gallery-item.is-span-full {
+    grid-column: 1 / -1;
   }
 
   .gallery-trigger {
+    position: relative;
     display: block;
     overflow: hidden;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     cursor: zoom-in;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .gallery-trigger:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
   }
 
   .gallery-trigger img {
     width: 100%;
     height: auto;
-    transition: transform var(--duration-slow) var(--ease-out);
+    transition: transform var(--duration-slow) var(--ease-expo);
   }
 
   .gallery-trigger:hover img {
-    transform: scale(calc(1 + 0.02 * var(--motion-scale)));
+    transform: scale(calc(1 + 0.025 * var(--motion-scale)));
+  }
+
+  .gallery-badge {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(11, 13, 17, 0.72);
+    backdrop-filter: blur(8px);
+    color: #f3f4f6;
+    font-size: 0.72rem;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .gallery-trigger:hover .gallery-badge {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .gallery-zoom-icon {
+    color: var(--color-accent);
+    font-weight: 700;
   }
 
   .gallery-caption {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: baseline;
     gap: 0.35rem 1rem;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     color: var(--color-text-muted);
   }
 
   .gallery-exif {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     opacity: 0.85;
   }
 
   @media (max-width: 760px) {
     .gallery-grid.cols-2 {
       grid-template-columns: 1fr;
+    }
+    .gallery-badge {
+      opacity: 1;
+      transform: none;
     }
   }
 </style>

@@ -1,61 +1,124 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDateZh, getEntrySlug, isScheduledFuture, slugifyTaxonomy } from '../../lib/content';
+import {
+  ARTICLE_CATEGORY_META,
+  formatDateZh,
+  getEntrySlug,
+  isScheduledFuture,
+  slugifyTaxonomy,
+} from '../../lib/content';
 import { estimateReadingTime } from '../../lib/reading-time';
 
 interface Props {
   article: CollectionEntry<'articles'>;
+  index?: number;
 }
 
-const { article } = Astro.props;
+const { article, index } = Astro.props;
 const slug = getEntrySlug(article);
 const reading = estimateReadingTime(article.body || '');
 const isFuture = isScheduledFuture(article.data);
+const hasIndex = typeof index === 'number';
+const categoryLabel = ARTICLE_CATEGORY_META[article.data.category]?.label;
 ---
 
-<article class="article-row" data-reveal>
-  <a href={`/articles/${slug}`} class="article-row-link">
-    <div class="article-row-meta muted">
-      <time datetime={article.data.date.toISOString()}>
-        {formatDateZh(article.data.date)}
-      </time>
-      <span aria-hidden="true">·</span>
-      <span>約 {reading.minutes} 分鐘閱讀</span>
-      {article.data.series && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span class="article-series-label">{article.data.series.name}</span>
-        </>
-      )}
-      {article.data.draft && <span class="badge-draft">草稿</span>}
-      {!article.data.draft && isFuture && <span class="badge-draft">排程</span>}
+<article
+  class:list={['article-row', { 'has-index': hasIndex }]}
+  data-reveal
+  data-article-item
+  data-article-title={article.data.title.toLowerCase()}
+  data-article-summary={(article.data.summary || '').toLowerCase()}
+  data-article-tags={article.data.tags.join(' ').toLowerCase()}
+>
+  {hasIndex && (
+    <div class="article-index mono" aria-hidden="true">
+      {String(index + 1).padStart(2, '0')}
     </div>
+  )}
 
-    <h3 class="article-row-title">{article.data.title}</h3>
-    {article.data.summary && <p class="article-row-summary muted">{article.data.summary}</p>}
-  </a>
-
-  {
-    article.data.tags.length > 0 && (
-      <div class="article-row-tags">
-        {article.data.tags.map((tag) => (
-          <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
-            #{tag}
-          </a>
-        ))}
+  <div class="article-row-content">
+    <a href={`/articles/${slug}`} class="article-row-link">
+      <div class="article-row-meta muted">
+        {categoryLabel && <span class="article-category-label">{categoryLabel}</span>}
+        {categoryLabel && <span aria-hidden="true">·</span>}
+        <time datetime={article.data.date.toISOString()}>
+          {formatDateZh(article.data.date)}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>約 {reading.minutes} 分鐘閱讀</span>
+        {article.data.series && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span class="article-series-label">{article.data.series.name}</span>
+          </>
+        )}
+        {article.data.draft && <span class="badge-draft">草稿</span>}
+        {!article.data.draft && isFuture && <span class="badge-draft">排程</span>}
       </div>
-    )
-  }
+
+      <div class="article-row-head">
+        <h3 class="article-row-title">{article.data.title}</h3>
+        <span class="article-row-arrow" aria-hidden="true">→</span>
+      </div>
+
+      {article.data.summary && <p class="article-row-summary muted">{article.data.summary}</p>}
+    </a>
+
+    {
+      article.data.tags.length > 0 && (
+        <div class="article-row-tags">
+          {article.data.tags.map((tag) => (
+            <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
 </article>
 
 <style>
   .article-row {
-    padding-block: 1.55rem;
+    position: relative;
+    padding-block: 1.65rem;
     border-bottom: 1px solid var(--color-border);
+    transition: border-color var(--duration-fast) ease, padding-left var(--duration-fast) var(--ease-out);
   }
 
-  .article-row:first-child {
-    padding-top: 0;
+  .article-row.has-index {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .article-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 2px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    transform: scaleY(0);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .article-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  .article-row:hover {
+    padding-left: 0.9rem;
+  }
+
+  .article-index {
+    font-size: 0.82rem;
+    color: var(--color-accent);
+    padding-top: 0.15rem;
+    opacity: 0.78;
   }
 
   .article-row-link {
@@ -71,18 +134,48 @@ const isFuture = isScheduledFuture(article.data);
     font-size: 0.82rem;
   }
 
+  .article-category-label {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
   .article-series-label {
     color: var(--color-accent);
     font-weight: 500;
   }
 
-  .article-row-title {
+  .article-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
     margin-top: 0.45rem;
+  }
+
+  .article-row-title {
     font-size: clamp(1.15rem, 1.8vw, 1.32rem);
     transition: color var(--duration-fast) ease;
   }
 
-  .article-row-link:hover .article-row-title {
+  .article-row-arrow {
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) ease;
+  }
+
+  .article-row:hover .article-row-title {
+    color: var(--color-accent);
+  }
+
+  .article-row:hover .article-row-arrow {
+    opacity: 1;
+    transform: translateX(0);
     color: var(--color-accent);
   }
 
@@ -96,6 +189,16 @@ const isFuture = isScheduledFuture(article.data);
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    margin-top: 0.85rem;
+    margin-top: 0.9rem;
+  }
+
+  @media (max-width: 640px) {
+    .article-row.has-index {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+    .article-row-arrow {
+      display: none;
+    }
   }
 </style>

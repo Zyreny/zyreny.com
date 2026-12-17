@@ -13,10 +13,15 @@ const { headings } = Astro.props;
 const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-{
-  filtered.length > 0 && (
-    <aside class="toc" aria-label="文章目錄">
-      <p class="toc-title">目錄</p>
+{filtered.length > 0 && (
+  <aside class="toc" data-toc aria-label="文章目錄">
+    <details class="toc-details" open>
+      <summary class="toc-summary">
+        <span class="toc-title mono">目錄</span>
+        <span class="toc-chevron" aria-hidden="true">
+          ▾
+        </span>
+      </summary>
       <ol class="toc-list">
         {filtered.map((h) => (
           <li class={`toc-item depth-${h.depth}`}>
@@ -24,48 +29,124 @@ const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           </li>
         ))}
       </ol>
-    </aside>
-  )
-}
+    </details>
+  </aside>
+)}
+
+<script>
+  function initTocResponsive() {
+    const details = document.querySelector<HTMLDetailsElement>(".toc-details");
+    if (!details || details.dataset.bound === "true") return;
+    details.dataset.bound = "true";
+
+    const mq = window.matchMedia("(max-width: 1024px)");
+    if (mq.matches) {
+      details.open = false;
+    }
+
+    details.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (mq.matches) details.open = false;
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initTocResponsive);
+</script>
 
 <style>
   .toc {
-    padding: 1.15rem 1.25rem;
+    padding: 1.1rem 1.25rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    font-size: 0.86rem;
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 0.85rem;
+  }
+
+  .toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toc-summary::-webkit-details-marker {
+    display: none;
   }
 
   .toc-title {
-    font-size: 0.76rem;
+    font-size: 1rem;
     font-weight: 650;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: var(--color-text-muted);
-    margin-bottom: 0.75rem;
+  }
+
+  .toc-chevron {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    transition: transform var(--duration-fast) ease;
+  }
+
+  .toc-details[open] .toc-chevron {
+    transform: rotate(180deg);
   }
 
   .toc-list {
     list-style: none;
     display: grid;
-    gap: 0.45rem;
-  }
-
-  .toc-item.depth-3 {
-    padding-left: 0.9rem;
-    font-size: 0.82rem;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+    border-left: 1px solid var(--color-border);
   }
 
   .toc-item a {
+    position: relative;
+    display: block;
+    padding: 0.2rem 0 0.2rem 0.9rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
     color: var(--color-text-muted);
     text-decoration: none;
     line-height: 1.45;
-    display: block;
-    transition: color var(--duration-fast) ease;
+    transition:
+      color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease;
   }
 
-  .toc-item a:hover {
+  .toc-item.depth-3 a {
+    padding-left: 1.5rem;
+    font-size: 0.81rem;
+  }
+
+  .toc-item a:hover,
+  .toc-item a.is-active {
     color: var(--color-accent);
+  }
+
+  .toc-item a.is-active {
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  @media (min-width: 1025px) {
+    .toc-summary {
+      pointer-events: none;
+      cursor: default;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .toc {
+      padding: 0.8rem 1.05rem;
+      box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.28);
+    }
+    .toc-chevron {
+      display: inline-block;
+    }
   }
 </style>

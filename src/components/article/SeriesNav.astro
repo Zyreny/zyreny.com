@@ -14,7 +14,7 @@ const prev = currentIndex > 0 ? items[currentIndex - 1] : null;
 const next = currentIndex >= 0 && currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
 ---
 
-<section class="series-box" aria-label={`系列文章：${seriesName}`}>
+<section class="series-box" data-scroll-scale aria-label={`系列文章：${seriesName}`}>
   <div class="series-header">
     <span class="eyebrow">SERIES</span>
     <a href={`/articles/series/${slugifyTaxonomy(seriesName)}`} class="series-name">

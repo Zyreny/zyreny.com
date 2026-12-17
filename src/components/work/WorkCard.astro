@@ -10,25 +10,33 @@ import Picture from '../media/Picture.astro';
 interface Props {
   item: UnifiedWorkItem;
   priority?: boolean;
+  featuredHero?: boolean;
 }
 
-const { item, priority = false } = Astro.props;
+const { item, priority = false, featuredHero = false } = Astro.props;
 const categoryLabel = WORK_CATEGORY_META[item.category].label;
 const isFuture = isScheduledFuture(item);
 ---
 
-<article class="work-card" data-reveal>
+<article
+  class:list={['work-card', { 'is-hero': featuredHero }]}
+  data-reveal={featuredHero ? undefined : ''}
+  data-scroll-scale={featuredHero ? '' : undefined}
+  data-spotlight
+>
   <a href={item.href} class="work-card-link">
-    <div class="work-card-media">
-      <Picture
-        src={item.cover}
-        alt={item.coverAlt}
-        widths={[480, 960]}
-        sizes="(max-width: 768px) 100vw, 520px"
-        loading={priority ? 'eager' : 'lazy'}
-        fetchpriority={priority ? 'high' : 'auto'}
-        class="work-card-img"
-      />
+    <div class="work-card-media" data-parallax-frame>
+      <div class="work-card-parallax-layer" data-parallax-img>
+        <Picture
+          src={item.cover}
+          alt={item.coverAlt}
+          widths={featuredHero ? [480, 960, 1600] : [480, 960]}
+          sizes={featuredHero ? '(max-width: 860px) 100vw, 680px' : '(max-width: 768px) 100vw, 520px'}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          class="work-card-img"
+        />
+      </div>
     </div>
 
     <div class="work-card-body">
@@ -36,16 +44,22 @@ const isFuture = isScheduledFuture(item);
         <span class="work-category">{categoryLabel}</span>
         {item.metaBadge && <span class="work-dot" aria-hidden="true">·</span>}
         {item.metaBadge && <span class="muted">{item.metaBadge}</span>}
-        <span class="work-date muted">{formatDateZh(item.date)}</span>
+        <span class="work-date muted mono">{formatDateZh(item.date)}</span>
       </div>
 
       <h3 class="work-card-title">
-        {item.title}
+        <span>{item.title}</span>
         {item.draft && <span class="badge-draft">草稿</span>}
         {!item.draft && isFuture && <span class="badge-draft">排程</span>}
       </h3>
 
       {item.summary && <p class="work-card-summary muted">{item.summary}</p>}
+
+      <div class="work-card-footer">
+        <span class="work-read-more">
+          檢視作品 <span class="work-arrow" aria-hidden="true">→</span>
+        </span>
+      </div>
     </div>
   </a>
 </article>
@@ -58,15 +72,19 @@ const isFuture = isScheduledFuture(item);
     overflow: hidden;
     transition:
       border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out);
   }
 
   .work-card:hover {
-    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    border-color: color-mix(in srgb, var(--color-accent) 52%, var(--color-border));
+    box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.22);
     transform: translateY(calc(-3px * var(--motion-scale)));
   }
 
   .work-card-link {
+    position: relative;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -80,22 +98,27 @@ const isFuture = isScheduledFuture(item);
     border-bottom: 1px solid var(--color-border);
   }
 
+  .work-card-parallax-layer {
+    width: 100%;
+    height: 100%;
+  }
+
   .work-card-media :global(.work-card-img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform var(--duration-slow) var(--ease-out);
+    transition: transform var(--duration-slow) var(--ease-expo);
   }
 
   .work-card:hover .work-card-media :global(.work-card-img) {
-    transform: scale(calc(1 + 0.03 * var(--motion-scale)));
+    transform: scale(calc(1 + 0.035 * var(--motion-scale)));
   }
 
   .work-card-body {
-    padding: 1.25rem 1.35rem 1.45rem;
+    padding: 1.35rem 1.45rem 1.45rem;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.6rem;
     flex: 1;
   }
 
@@ -103,7 +126,7 @@ const isFuture = isScheduledFuture(item);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     font-size: 0.78rem;
   }
 
@@ -114,10 +137,11 @@ const isFuture = isScheduledFuture(item);
 
   .work-date {
     margin-left: auto;
+    font-size: 0.74rem;
   }
 
   .work-card-title {
-    font-size: 1.12rem;
+    font-size: 1.15rem;
     font-weight: 650;
     display: flex;
     flex-wrap: wrap;
@@ -131,11 +155,71 @@ const isFuture = isScheduledFuture(item);
   }
 
   .work-card-summary {
-    font-size: 0.9rem;
-    line-height: 1.65;
+    font-size: 0.91rem;
+    line-height: 1.68;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  .work-card-footer {
+    margin-top: auto;
+    padding-top: 0.55rem;
+  }
+
+  .work-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 550;
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .work-arrow {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .work-card:hover .work-read-more {
+    color: var(--color-accent);
+  }
+
+  .work-card:hover .work-arrow {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 860px) {
+    .work-card.is-hero {
+      grid-column: 1 / -1;
+    }
+
+    .work-card.is-hero .work-card-link {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+    }
+
+    .work-card.is-hero .work-card-media {
+      aspect-ratio: 16 / 10;
+      height: 100%;
+      border-bottom: 0;
+      border-right: 1px solid var(--color-border);
+    }
+
+    .work-card.is-hero .work-card-body {
+      padding: 2rem 2.25rem;
+      justify-content: center;
+    }
+
+    .work-card.is-hero .work-card-title {
+      font-size: 1.5rem;
+    }
+
+    .work-card.is-hero .work-card-summary {
+      -webkit-line-clamp: 3;
+      font-size: 0.96rem;
+    }
   }
 </style>

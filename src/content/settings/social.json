@@ -1,38 +1,38 @@
 {
   "email": "hello@zyreny.com",
   "contactHeading": "保持聯繫",
-  "contactNote": "歡迎就合作提案、設計交流、攝影計畫或任何想法來信，或透過以下社群平台找到我。",
+  "contactNote": "歡迎就合作提案、交流討論或任何想法透過以下任一管道找到我。",
   "substackUrl": "",
   "links": [
     {
-      "platform": "github",
-      "label": "GitHub",
-      "url": "https://github.com/Zyreny",
+      "platform": "email",
+      "label": "Email",
+      "url": "mailto:hello@zyreny.com",
+      "visible": true
+    },
+    {
+      "platform": "telegram",
+      "label": "Telegram",
+      "url": "https://t.me/zyreny",
       "visible": true
     },
     {
       "platform": "instagram",
       "label": "Instagram",
-      "url": "https://instagram.com",
-      "visible": true
-    },
-    {
-      "platform": "threads",
-      "label": "Threads",
-      "url": "https://threads.net",
+      "url": "https://instagram.com/zyreny",
       "visible": true
     },
     {
       "platform": "x",
       "label": "X",
-      "url": "https://x.com",
+      "url": "https://x.com/zyreny",
       "visible": true
     },
     {
-      "platform": "substack",
-      "label": "Substack",
-      "url": "https://substack.com",
-      "visible": false
+      "platform": "bluesky",
+      "label": "Bluesky",
+      "url": "https://bsky.app/profile/zyreny.com",
+      "visible": true
     }
   ]
 }

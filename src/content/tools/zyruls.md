@@ -2,7 +2,7 @@
 title: Zyruls 短網址服務
 slug: zyruls
 date: 2025-11-12
-cover: ""
+cover: "/covers/zyruls.svg"
 coverAlt: Zyruls 短網址服務介面預覽
 summary: 支援自訂代碼、到期時間、密碼保護與自訂 Open Graph 預覽的輕量短網址與 API 服務。
 tags:

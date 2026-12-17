@@ -2,7 +2,7 @@
 title: 極簡品牌識別與網格排版實驗
 slug: minimal-identity-study
 date: 2026-04-18
-cover: ""
+cover: "/covers/minimal-identity.svg"
 coverAlt: 極簡品牌識別設計視覺
 summary: 探索以留白、瑞士網格比例與單一品牌藍（#2885e2）構成的現代數位與平面識別系統。
 tags:
@@ -16,7 +16,10 @@ client: 自我提案
 software:
   - Figma
   - Adobe Illustrator
-images: []
+images:
+  - src: "/covers/minimal-identity.svg"
+    alt: 極簡品牌識別與網格比例研究
+    caption: 1.25 模組化網格與單一強調色 #2885e2 系統研究
 ---
 
 ## 設計概念

@@ -1,6 +1,7 @@
 ---
 title: 極簡設計系統與動態權杖：如何在靜態網站實現後台換膚
 slug: design-tokens-in-static-site
+category: art
 date: 2026-12-14
 cover: ""
 coverAlt: 設計權杖系統示意

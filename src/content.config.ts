@@ -82,6 +82,9 @@ const photography = defineCollection({
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/articles' }),
   schema: baseEntrySchema.extend({
+    category: z
+      .enum(['report', 'opinion', 'art', 'tech', 'essay'])
+      .default('essay'),
     updated: optionalDate,
     series: z.preprocess(
       (val) => {

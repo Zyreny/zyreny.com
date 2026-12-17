@@ -1,1 +1,42 @@
-{}
+{
+  "/covers/taichung-01.svg": {
+    "model": "Sample 35mm Camera",
+    "lens": "35mm f/2",
+    "focalLength": 35,
+    "fNumber": 2.8,
+    "exposureTime": 0.002,
+    "iso": 100,
+    "width": 1600,
+    "height": 1067
+  },
+  "/covers/taichung-02.svg": {
+    "model": "Sample 35mm Camera",
+    "lens": "35mm f/2",
+    "focalLength": 35,
+    "fNumber": 4,
+    "exposureTime": 0.001,
+    "iso": 100,
+    "width": 1600,
+    "height": 1067
+  },
+  "/covers/taichung-03.svg": {
+    "model": "Sample 35mm Camera",
+    "lens": "35mm f/2",
+    "focalLength": 35,
+    "fNumber": 2.8,
+    "exposureTime": 0.004,
+    "iso": 200,
+    "width": 1600,
+    "height": 1067
+  },
+  "/covers/taichung-04.svg": {
+    "model": "Sample 35mm Camera",
+    "lens": "35mm f/2",
+    "focalLength": 35,
+    "fNumber": 2,
+    "exposureTime": 0.008,
+    "iso": 400,
+    "width": 1600,
+    "height": 1067
+  }
+}

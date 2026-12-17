@@ -123,7 +123,7 @@ const structuredData = jsonLd || defaultPersonLd;
   <body>
     <PreviewBanner isDraft={isDraft} publishAt={publishAt} substackSlug={substackSlug} />
     <Header />
-    <main>
+    <main class="page-main">
       <slot />
     </main>
     <Footer />
@@ -133,17 +133,20 @@ const structuredData = jsonLd || defaultPersonLd;
       import { initScrollReveal, cleanupScrollReveal } from '../scripts/scroll-reveal';
       import { initParallax, cleanupParallax } from '../scripts/parallax';
       import { initLightbox, cleanupLightbox } from '../scripts/lightbox';
+      import { initInteractions, cleanupInteractions } from '../scripts/interactions';
 
       document.addEventListener('astro:page-load', () => {
         initScrollReveal();
         initParallax();
         initLightbox();
+        initInteractions();
       });
 
       document.addEventListener('astro:before-swap', () => {
         cleanupScrollReveal();
         cleanupParallax();
         cleanupLightbox();
+        cleanupInteractions();
       });
     </script>
 

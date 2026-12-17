@@ -1,0 +1,77 @@
+---
+import { ARTICLE_CATEGORY_META, type ArticleCategory } from '../../lib/content';
+
+interface Props {
+  active?: ArticleCategory | 'all';
+  counts: Record<ArticleCategory | 'all', number>;
+}
+
+const { active = 'all', counts } = Astro.props;
+
+const tabs: Array<{ key: ArticleCategory | 'all'; label: string; href: string }> = [
+  { key: 'all', label: '全部文章', href: '/articles' },
+  { key: 'report', label: ARTICLE_CATEGORY_META.report.label, href: '/articles/category/report' },
+  { key: 'opinion', label: ARTICLE_CATEGORY_META.opinion.label, href: '/articles/category/opinion' },
+  { key: 'art', label: ARTICLE_CATEGORY_META.art.label, href: '/articles/category/art' },
+  { key: 'tech', label: ARTICLE_CATEGORY_META.tech.label, href: '/articles/category/tech' },
+  { key: 'essay', label: ARTICLE_CATEGORY_META.essay.label, href: '/articles/category/essay' },
+];
+---
+
+<nav class="article-filter" aria-label="文章大分類篩選">
+  {
+    tabs.map((tab) => (
+      <a
+        href={tab.href}
+        class:list={['filter-pill', { active: active === tab.key }]}
+        aria-current={active === tab.key ? 'page' : undefined}
+      >
+        <span>{tab.label}</span>
+        <span class="filter-count mono">{counts[tab.key]}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .article-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  .filter-pill.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .filter-count {
+    font-size: 0.76rem;
+    opacity: 0.78;
+  }
+</style>

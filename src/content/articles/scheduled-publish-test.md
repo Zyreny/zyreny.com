@@ -1,6 +1,7 @@
 ---
 title: （排程測試）預計未來自動發佈的文章
 slug: scheduled-publish-test
+category: essay
 date: 2026-12-25
 publishAt: 2026-12-25T09:00:00Z
 summary: 此篇用於驗證排程發佈機制與 schedule.json 輸出，正式站到期前不會顯示。

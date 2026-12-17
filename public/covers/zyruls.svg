@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <rect width="1600" height="1000" fill="#0B0D11" />
+  <g opacity="0.22" stroke="#222834" stroke-width="1.5">
+    <path d="M0 200H1600M0 400H1600M0 600H1600M0 800H1600" />
+    <path d="M320 0V1000M640 0V1000M960 0V1000M1280 0V1000" />
+  </g>
+  <circle cx="1220" cy="240" r="320" fill="url(#glow)" />
+  <rect x="200" y="220" width="1200" height="560" rx="24" fill="#12161D" stroke="#222834" stroke-width="2" />
+  <rect x="256" y="280" width="14" height="14" rx="7" fill="#2885E2" />
+  <rect x="284" y="280" width="14" height="14" rx="7" fill="#222834" />
+  <rect x="312" y="280" width="14" height="14" rx="7" fill="#222834" />
+  <rect x="256" y="346" width="520" height="68" rx="14" fill="#0B0D11" stroke="#222834" stroke-width="1.5" />
+  <path d="M292 380H580" stroke="#98A1B0" stroke-width="6" stroke-linecap="round" />
+  <path d="M812 380H988" stroke="#2885E2" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 10" />
+  <path d="M972 366L992 380L972 394" stroke="#2885E2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="1024" y="346" width="320" height="68" rx="14" fill="#2885E2" fill-opacity="0.14" stroke="#2885E2" stroke-width="2" />
+  <path d="M1066 380H1260" stroke="#F1F3F5" stroke-width="6" stroke-linecap="round" />
+  <rect x="256" y="468" width="340" height="240" rx="16" fill="#0B0D11" stroke="#222834" stroke-width="1.5" />
+  <rect x="630" y="468" width="340" height="240" rx="16" fill="#0B0D11" stroke="#222834" stroke-width="1.5" />
+  <rect x="1004" y="468" width="340" height="240" rx="16" fill="#0B0D11" stroke="#222834" stroke-width="1.5" />
+  <circle cx="304" cy="522" r="10" fill="#2885E2" />
+  <path d="M294 576H520M294 612H456" stroke="#59606D" stroke-width="5" stroke-linecap="round" />
+  <circle cx="678" cy="522" r="10" fill="#2885E2" />
+  <path d="M668 576H894M668 612H830" stroke="#59606D" stroke-width="5" stroke-linecap="round" />
+  <circle cx="1052" cy="522" r="10" fill="#2885E2" />
+  <path d="M1042 576H1268M1042 612H1204" stroke="#59606D" stroke-width="5" stroke-linecap="round" />
+  <defs>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1220 240) rotate(90) scale(320)">
+      <stop stop-color="#2885E2" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#2885E2" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+</svg>

@@ -1,46 +1,64 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/article/ArticleCard.astro';
+import ArticleFilter from '../../components/article/ArticleFilter.astro';
+import TagSearch from '../../components/article/TagSearch.astro';
 import {
   getArticleTagMap,
   getSeriesGroups,
   getVisibleArticles,
   slugifyTaxonomy,
+  type ArticleCategory,
 } from '../../lib/content';
 
 const articles = await getVisibleArticles();
 const tagMap = getArticleTagMap(articles);
 const seriesMap = getSeriesGroups(articles);
-const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1].length - a[1].length);
+const sortedTags = Array.from(tagMap.entries())
+  .sort((a, b) => b[1].length - a[1].length)
+  .map(([tag, list]) => ({ tag, count: list.length }));
 const sortedSeries = Array.from(seriesMap.entries());
+
+const categoryCounts: Record<ArticleCategory | 'all', number> = {
+  all: articles.length,
+  report: articles.filter((a) => a.data.category === 'report').length,
+  opinion: articles.filter((a) => a.data.category === 'opinion').length,
+  art: articles.filter((a) => a.data.category === 'art').length,
+  tech: articles.filter((a) => a.data.category === 'tech').length,
+  essay: articles.filter((a) => a.data.category === 'essay').length,
+};
 ---
 
 <BaseLayout
   title="文章"
-  description="Zyreny 的專題筆記、深度報導、學術報告與開發思考。"
+  description="Zyreny 的報導、觀點、藝術、技術與隨筆文章。"
 >
-  <section class="page-head container" data-reveal>
+  <section class="page-head container">
     <div class="articles-head-row">
       <div>
         <span class="eyebrow">ARTICLES</span>
         <h1>文章</h1>
         <p class="muted page-lead">
-          開發筆記、設計思考、學術報告與深度報導。也可透過 RSS 訂閱最新更新。
+          依分類整理報導、觀點、藝術、技術與隨筆。可直接透過搜尋框即時查詢標題、摘要或標籤。
         </p>
       </div>
-      <a href="/rss.xml" class="btn">RSS 訂閱</a>
+      <a href="/rss.xml" class="btn" data-magnetic>RSS 訂閱</a>
     </div>
+  </section>
+
+  <section class="container">
+    <ArticleFilter active="all" counts={categoryCounts} />
   </section>
 
   {
     sortedSeries.length > 0 && (
-      <section class="container series-strip" data-reveal>
+      <section class="container series-strip">
         <p class="strip-label">專題系列</p>
         <div class="series-cards">
           {sortedSeries.map(([name, list]) => (
             <a href={`/articles/series/${slugifyTaxonomy(name)}`} class="series-pill-card">
               <strong>{name}</strong>
-              <span class="muted">{list.length} 篇</span>
+              <span class="muted mono">{list.length} 篇</span>
             </a>
           ))}
         </div>
@@ -48,29 +66,23 @@ const sortedSeries = Array.from(seriesMap.entries());
     )
   }
 
-  {
-    sortedTags.length > 0 && (
-      <section class="container tags-strip" data-reveal>
-        <p class="strip-label">標籤</p>
-        <div class="tags-cloud">
-          {sortedTags.map(([tag, list]) => (
-            <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
-              #{tag} ({list.length})
-            </a>
-          ))}
-        </div>
-      </section>
-    )
-  }
+  <section class="container tags-strip">
+    <TagSearch tags={sortedTags} totalArticles={articles.length} />
+  </section>
 
   <section class="container articles-main">
     {
       articles.length > 0 ? (
-        <div class="article-list">
-          {articles.map((article) => (
-            <ArticleCard article={article} />
-          ))}
-        </div>
+        <>
+          <div class="article-list" data-reveal-group data-article-list>
+            {articles.map((article, idx) => (
+              <ArticleCard article={article} index={idx} />
+            ))}
+          </div>
+          <p class="article-search-empty muted" data-article-search-empty hidden>
+            找不到符合關鍵字的文章，試試其他標題、摘要或標籤字詞。
+          </p>
+        </>
       ) : (
         <p class="muted">目前尚未有已發佈文章。</p>
       )
@@ -138,17 +150,20 @@ const sortedSeries = Array.from(seriesMap.entries());
     border-color: var(--color-accent);
   }
 
-  .tags-cloud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
   .articles-main {
-    margin-top: 2.5rem;
+    margin-top: 2.25rem;
   }
 
   .article-list {
-    max-width: 820px;
+    max-width: 860px;
+  }
+
+  .article-list :global([data-article-item][hidden]) {
+    display: none;
+  }
+
+  .article-search-empty {
+    padding-block: 2rem;
+    font-size: 0.94rem;
   }
 </style>

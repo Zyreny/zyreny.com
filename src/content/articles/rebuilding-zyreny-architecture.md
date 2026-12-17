@@ -1,9 +1,10 @@
 ---
 title: 從零重構個人網站：為什麼選擇 Astro 與 Cloudflare 全端架構
 slug: rebuilding-zyreny-architecture
+category: tech
 date: 2026-12-10
 updated: 2026-12-15
-cover: ""
+cover: "/covers/architecture-note.svg"
 coverAlt: 個人網站架構筆記封面
 summary: 記錄重製 zyreny.com 時的需求盤點、內容模型設計、靜態優先策略與全 Cloudflare 免費額度落地實作。
 tags:

@@ -30,7 +30,7 @@ const counts: Record<WorkCategory | 'all', number> = {
 ---
 
 <BaseLayout title={`作品集：${meta.label}`} description={meta.description}>
-  <section class="page-head container" data-reveal>
+  <section class="page-head container">
     <span class="eyebrow">WORK / {category.toUpperCase()}</span>
     <h1>{meta.label}</h1>
     <p class="muted page-lead">{meta.description}</p>
@@ -41,7 +41,7 @@ const counts: Record<WorkCategory | 'all', number> = {
 
     {
       filtered.length > 0 ? (
-        <div class="work-grid">
+        <div class="work-grid" data-reveal-group data-parallax-stagger-grid>
           {filtered.map((item, idx) => (
             <WorkCard item={item} priority={idx < 2} />
           ))}
