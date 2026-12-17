@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Picture from '../components/media/Picture.astro';
+import ContactSection from '../components/home/ContactSection.astro';
+import { experienceSettings, profileSettings } from '../lib/settings';
+
+const EXP_TYPE_LABEL: Record<string, string> = {
+  education: '學歷',
+  award: '得獎',
+  competition: '競賽',
+  activity: '活動',
+  other: '經歷',
+};
+
+// 簡易將 longBio 的段落與粗體轉為乾淨 HTML（不引入額外 Markdown parser）
+function renderBioHtml(text: string): string {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(
+      (p) =>
+        `<p>${p
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br />')}</p>`
+    )
+    .join('');
+}
+---
+
+<BaseLayout title="關於與經歷" description={profileSettings.shortBio}>
+  <div class="about-page container" data-pagefind-body>
+    <header class="about-hero" data-reveal>
+      <div class="about-intro">
+        <span class="eyebrow">ABOUT</span>
+        <h1>{profileSettings.name}</h1>
+        {profileSettings.location && <p class="about-location muted">{profileSettings.location}</p>}
+        <div class="about-bio prose" set:html={renderBioHtml(profileSettings.longBio)} />
+      </div>
+
+      {
+        profileSettings.avatar && (
+          <div class="about-avatar">
+            <Picture
+              src={profileSettings.avatar}
+              alt={`${profileSettings.name} 頭像`}
+              widths={[480]}
+              sizes="240px"
+              loading="eager"
+            />
+          </div>
+        )
+      }
+    </header>
+
+    {
+      profileSettings.skills.length > 0 && (
+        <section class="about-section" data-reveal>
+          <div class="section-header">
+            <h2 class="section-title">專長與關注領域</h2>
+          </div>
+          <div class="skills-list">
+            {profileSettings.skills.map((skill) => (
+              <span class="skill-chip">{skill}</span>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="about-section" id="experience">
+      <div class="section-header" data-reveal>
+        <h2 class="section-title">經歷與紀錄</h2>
+      </div>
+
+      <ol class="timeline">
+        {
+          experienceSettings.items.map((item) => (
+            <li class="timeline-item" data-reveal>
+              <div class="timeline-period muted">{item.period || '—'}</div>
+              <div class="timeline-content">
+                <div class="timeline-head">
+                  <span class="timeline-type">{EXP_TYPE_LABEL[item.type] ?? '經歷'}</span>
+                  {item.org && <span class="muted">{item.org}</span>}
+                </div>
+                <h3 class="timeline-title">
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.title} ↗
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
+                {item.summary && <p class="timeline-summary muted">{item.summary}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <ContactSection />
+  </div>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-top: var(--space-7);
+  }
+
+  .about-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .about-intro h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  }
+
+  .about-location {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+  }
+
+  .about-bio {
+    margin-top: 1.75rem;
+    max-width: 62ch;
+  }
+
+  .about-avatar {
+    width: 220px;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .about-avatar :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about-section {
+    margin-top: var(--space-8);
+  }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .skill-chip {
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 0.88rem;
+  }
+
+  .timeline {
+    list-style: none;
+    display: grid;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .timeline-item:first-child {
+    padding-top: 0;
+  }
+
+  .timeline-period {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    padding-top: 0.2rem;
+  }
+
+  .timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .timeline-type {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .timeline-title {
+    margin-top: 0.35rem;
+    font-size: 1.12rem;
+  }
+
+  .timeline-title a {
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .timeline-title a:hover {
+    color: var(--color-accent);
+  }
+
+  .timeline-summary {
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+    max-width: 60ch;
+  }
+
+  @media (max-width: 760px) {
+    .about-hero {
+      grid-template-columns: 1fr;
+    }
+    .about-avatar {
+      width: 140px;
+      order: -1;
+    }
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+  }
+</style>

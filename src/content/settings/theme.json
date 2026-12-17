@@ -1,0 +1,39 @@
+{
+  "colors": {
+    "light": {
+      "accent": "#2885e2",
+      "accentHover": "#1d6fc2",
+      "bg": "#fafafa",
+      "surface": "#ffffff",
+      "text": "#111318",
+      "textMuted": "#59606d",
+      "border": "#e5e7eb"
+    },
+    "dark": {
+      "accent": "#4ca0f0",
+      "accentHover": "#70b5f5",
+      "bg": "#0b0d11",
+      "surface": "#12161d",
+      "text": "#f1f3f5",
+      "textMuted": "#98a1b0",
+      "border": "#222834"
+    }
+  },
+  "typography": {
+    "sansFamily": "-apple-system, BlinkMacSystemFont, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif",
+    "serifFamily": "\"Noto Serif TC\", \"Songti TC\", Georgia, serif",
+    "monoFamily": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+    "baseFontSizePx": 16,
+    "headingScale": 1.25,
+    "customFonts": []
+  },
+  "layout": {
+    "radiusSm": "6px",
+    "radiusMd": "12px",
+    "radiusLg": "20px",
+    "maxWidth": "1120px"
+  },
+  "motion": {
+    "level": "normal"
+  }
+}

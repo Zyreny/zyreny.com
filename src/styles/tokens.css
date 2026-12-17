@@ -1,0 +1,49 @@
+/* 預設設計權杖（會由 theme.json 在建置期動態覆寫） */
+:root {
+  --color-accent: #2885e2;
+  --color-accent-hover: #1d6fc2;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 11%, transparent);
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-text: #111318;
+  --color-text-muted: #59606d;
+  --color-border: #e5e7eb;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-serif: "Noto Serif TC", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --font-size-base: 16px;
+  --heading-scale: 1.25;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --max-width: 1120px;
+  --prose-width: 720px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  --motion-scale: 1;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: calc(180ms * var(--motion-scale));
+  --duration-base: calc(360ms * var(--motion-scale));
+  --duration-slow: calc(640ms * var(--motion-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-scale: 0;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

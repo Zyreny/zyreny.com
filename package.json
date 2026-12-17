@@ -1,0 +1,39 @@
+{
+  "name": "zyreny.com",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "SITE_MODE=preview astro dev",
+    "dev:prod": "SITE_MODE=production astro dev",
+    "prebuild:data": "node scripts/sync-exif.mjs && node scripts/generate-schedule.mjs",
+    "build:og": "node scripts/generate-og.mjs",
+    "build:search": "npx pagefind --site dist/client",
+    "build": "npm run prebuild:data && npm run build:og && astro build && npm run build:search",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply zyreny-db-preview --local",
+    "db:migrate:preview": "wrangler d1 migrations apply zyreny-db-preview --remote --env preview",
+    "db:migrate:prod": "wrangler d1 migrations apply zyreny-db-prod --remote"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^13.0.0",
+    "@astrojs/rss": "^4.0.17",
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^6.0.0",
+    "gsap": "^3.12.7",
+    "photoswipe": "^5.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@resvg/resvg-js": "^2.6.2",
+    "exifr": "^7.1.3",
+    "pagefind": "^1.3.0",
+    "satori": "^0.12.2",
+    "typescript": "^5.8.0",
+    "unist-util-visit": "^5.0.0",
+    "wrangler": "latest",
+    "yaml": "^2.7.0"
+  }
+}

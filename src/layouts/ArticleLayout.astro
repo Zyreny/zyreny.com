@@ -1,0 +1,258 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Picture from '../components/media/Picture.astro';
+import TableOfContents from '../components/article/TableOfContents.astro';
+import SeriesNav from '../components/article/SeriesNav.astro';
+import Attachments from '../components/article/Attachments.astro';
+import EngagementBar from '../components/interactive/EngagementBar.astro';
+import { formatDateZh, getEntrySlug, isPreviewMode, slugifyTaxonomy } from '../lib/content';
+import { estimateReadingTime } from '../lib/reading-time';
+import { siteSettings } from '../lib/settings';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  headings: Heading[];
+  seriesItems?: CollectionEntry<'articles'>[];
+}
+
+const { article, headings, seriesItems = [] } = Astro.props;
+const slug = getEntrySlug(article);
+const reading = estimateReadingTime(article.body || '');
+const preview = isPreviewMode();
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://zyreny.com';
+const ogImage = article.data.ogImage || `/og/articles-${slug}.png`;
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: article.data.title,
+  description: article.data.summary,
+  datePublished: article.data.date.toISOString(),
+  dateModified: (article.data.updated || article.data.date).toISOString(),
+  author: {
+    '@type': 'Person',
+    name: siteSettings.author,
+    url: siteOrigin,
+  },
+  image: ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteOrigin).toString(),
+};
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.summary}
+  ogImage={ogImage}
+  ogType="article"
+  jsonLd={articleLd}
+  isDraft={article.data.draft}
+  publishAt={article.data.publishAt}
+  substackSlug={article.data.newsletter ? slug : undefined}
+>
+  <article class="article-page container" data-pagefind-body>
+    <header class="article-header">
+      <div class="article-breadcrumb muted">
+        <a href="/articles">← 返回文章列表</a>
+        {article.data.series && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={`/articles/series/${slugifyTaxonomy(article.data.series.name)}`}>
+              {article.data.series.name}
+            </a>
+          </>
+        )}
+      </div>
+
+      <h1 class="article-title">{article.data.title}</h1>
+      {article.data.summary && <p class="article-lead muted">{article.data.summary}</p>}
+
+      <div class="article-meta-row muted">
+        <time datetime={article.data.date.toISOString()}>
+          {formatDateZh(article.data.date)}
+        </time>
+        {article.data.updated && (
+          <span>（更新於 {formatDateZh(article.data.updated)}）</span>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>約 {reading.minutes} 分鐘閱讀</span>
+        {preview && article.data.newsletter && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={`/substack/${slug}`} class="substack-inline-link">
+              Substack 貼上版 ↗
+            </a>
+          </>
+        )}
+      </div>
+
+      {
+        article.data.tags.length > 0 && (
+          <div class="article-tags">
+            {article.data.tags.map((tag) => (
+              <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        article.data.cover && (
+          <figure class="article-cover">
+            <Picture
+              src={article.data.cover}
+              alt={article.data.coverAlt || article.data.title}
+              widths={[480, 960, 1600]}
+              sizes="(max-width: 768px) 100vw, 960px"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        )
+      }
+    </header>
+
+    <div class="article-grid">
+      <div class="article-main">
+        <Attachments attachments={article.data.attachments} />
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        <div class="article-footer-bar">
+          <EngagementBar contentId={`articles/${slug}`} />
+        </div>
+
+        {
+          article.data.series && seriesItems.length > 1 && (
+            <SeriesNav
+              seriesName={article.data.series.name}
+              items={seriesItems}
+              currentSlug={slug}
+            />
+          )
+        }
+      </div>
+
+      <div class="article-sidebar" data-pagefind-ignore>
+        <div class="article-sidebar-sticky">
+          <TableOfContents headings={headings} />
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding-top: var(--space-7);
+  }
+
+  .article-header {
+    max-width: 820px;
+    margin-bottom: var(--space-7);
+  }
+
+  .article-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .article-breadcrumb a {
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .article-breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .article-title {
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    line-height: 1.2;
+  }
+
+  .article-lead {
+    margin-top: 1rem;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    max-width: 62ch;
+  }
+
+  .article-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.35rem;
+    font-size: 0.86rem;
+  }
+
+  .substack-inline-link {
+    color: var(--color-accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .article-cover {
+    margin-top: 2rem;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .article-cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, var(--prose-width)) minmax(220px, 1fr);
+    gap: 3.25rem;
+    align-items: start;
+  }
+
+  .article-sidebar-sticky {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .article-footer-bar {
+    margin-top: 3rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 1024px) {
+    .article-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .article-sidebar {
+      order: -1;
+    }
+    .article-sidebar-sticky {
+      position: static;
+    }
+  }
+</style>

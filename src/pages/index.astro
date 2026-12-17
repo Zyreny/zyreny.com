@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/work/WorkCard.astro';
+import ArticleCard from '../components/article/ArticleCard.astro';
+import ContactSection from '../components/home/ContactSection.astro';
+import {
+  getFeaturedWorks,
+  getVisibleArticles,
+} from '../lib/content';
+import {
+  homeSettings,
+  profileSettings,
+  siteSettings,
+} from '../lib/settings';
+
+const [featuredWorks, allArticles] = await Promise.all([
+  getFeaturedWorks(),
+  getVisibleArticles(),
+]);
+
+const latestArticles = allArticles.slice(0, homeSettings.latestArticleLimit);
+---
+
+<BaseLayout description={siteSettings.description}>
+  <section class="hero container">
+    <div class="hero-accent-orb" data-parallax="36" aria-hidden="true"></div>
+    <div class="hero-inner" data-reveal>
+      {homeSettings.heroEyebrow && <span class="eyebrow">{homeSettings.heroEyebrow}</span>}
+      <h1 class="hero-title">
+        {homeSettings.heroHeading}
+        {profileSettings.tagline && <span class="hero-tagline">{profileSettings.tagline}</span>}
+      </h1>
+      <p class="hero-bio muted">{profileSettings.shortBio}</p>
+      <div class="hero-actions">
+        <a href="/work" class="btn btn-primary">瀏覽作品集</a>
+        <a href="/articles" class="btn">閱讀文章</a>
+        <a href="/about" class="btn">關於我與經歷</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section container">
+    <div class="section-header" data-reveal>
+      <h2 class="section-title">精選作品</h2>
+      <a href="/work" class="section-link">查看全部作品 →</a>
+    </div>
+
+    {
+      featuredWorks.length > 0 ? (
+        <div class="work-grid">
+          {featuredWorks.map((item, idx) => (
+            <WorkCard item={item} priority={idx < 2} />
+          ))}
+        </div>
+      ) : (
+        <p class="muted">尚無精選作品，請至後台新增內容。</p>
+      )
+    }
+  </section>
+
+  <section class="home-section container">
+    <div class="section-header" data-reveal>
+      <h2 class="section-title">最新文章</h2>
+      <a href="/articles" class="section-link">所有文章 →</a>
+    </div>
+
+    {
+      latestArticles.length > 0 ? (
+        <div class="article-list">
+          {latestArticles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      ) : (
+        <p class="muted">尚無已發佈文章。</p>
+      )
+    }
+  </section>
+
+  <div class="container">
+    <ContactSection />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(4.5rem, 11vw, 7.5rem) clamp(3.5rem, 7vw, 5.5rem);
+    overflow: hidden;
+  }
+
+  .hero-accent-orb {
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: clamp(260px, 40vw, 480px);
+    height: clamp(260px, 40vw, 480px);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 740px;
+  }
+
+  .hero-title {
+    margin-top: 1rem;
+    font-size: clamp(2.5rem, 6vw, 4.15rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .hero-tagline {
+    font-size: clamp(1.15rem, 2.3vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--color-text-muted);
+  }
+
+  .hero-bio {
+    margin-top: 1.65rem;
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    line-height: 1.85;
+    max-width: 56ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .home-section {
+    margin-top: var(--space-8);
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .article-list {
+    max-width: 820px;
+  }
+
+  @media (max-width: 760px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

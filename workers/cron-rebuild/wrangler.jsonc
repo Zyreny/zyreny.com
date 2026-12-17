@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "zyreny-cron-rebuild",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "vars": {
+    "SCHEDULE_URL": "https://zyreny.com/schedule.json"
+  }
+}

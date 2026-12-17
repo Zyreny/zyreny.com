@@ -1,0 +1,24 @@
+/* 極簡分層進場動畫（由 scroll-reveal.ts 切換 data-revealed） */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(calc(16px * var(--motion-scale)));
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+  will-change: opacity, transform;
+}
+
+[data-reveal="visible"],
+.no-js [data-reveal] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

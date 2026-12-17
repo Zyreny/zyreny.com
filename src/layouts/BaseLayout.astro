@@ -1,0 +1,160 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/reset.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/prose.css';
+import '../styles/animations.css';
+import { buildThemeCss } from '../lib/theme';
+import { isPreviewMode } from '../lib/content';
+import { profileSettings, siteSettings, socialSettings } from '../lib/settings';
+import PreviewBanner from '../components/layout/PreviewBanner.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import SearchModal from '../components/interactive/SearchModal.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  isDraft?: boolean;
+  publishAt?: Date;
+  substackSlug?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = siteSettings.description,
+  ogImage,
+  ogType = 'website',
+  jsonLd,
+  isDraft = false,
+  publishAt,
+  substackSlug,
+  noindex = false,
+} = Astro.props;
+
+const preview = isPreviewMode();
+const pageTitle = title ? `${title} — ${siteSettings.title}` : siteSettings.title;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://zyreny.com';
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+
+const resolvedOgImage = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : new URL(ogImage, siteOrigin).toString()
+  : siteSettings.defaultOgImage
+    ? siteSettings.defaultOgImage
+    : new URL('/og/default.png', siteOrigin).toString();
+
+const themeCss = buildThemeCss();
+
+const defaultPersonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profileSettings.name,
+  url: siteOrigin,
+  description: profileSettings.shortBio,
+  sameAs: socialSettings.links.filter((l) => l.visible).map((l) => l.url),
+};
+
+const structuredData = jsonLd || defaultPersonLd;
+---
+
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteSettings.title} RSS`}
+      href="/rss.xml"
+    />
+
+    {(preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteSettings.title} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="zh_TW" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <style is:inline set:html={themeCss} />
+
+    {/* 防止深淺色載入閃爍（FOUC） */}
+    <script is:inline>
+      (() => {
+        const apply = () => {
+          try {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light' || saved === 'dark') {
+              document.documentElement.setAttribute('data-theme', saved);
+            } else {
+              document.documentElement.removeAttribute('data-theme');
+            }
+          } catch {}
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body>
+    <PreviewBanner isDraft={isDraft} publishAt={publishAt} substackSlug={substackSlug} />
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <SearchModal />
+
+    <script>
+      import { initScrollReveal, cleanupScrollReveal } from '../scripts/scroll-reveal';
+      import { initParallax, cleanupParallax } from '../scripts/parallax';
+      import { initLightbox, cleanupLightbox } from '../scripts/lightbox';
+
+      document.addEventListener('astro:page-load', () => {
+        initScrollReveal();
+        initParallax();
+        initLightbox();
+      });
+
+      document.addEventListener('astro:before-swap', () => {
+        cleanupScrollReveal();
+        cleanupParallax();
+        cleanupLightbox();
+      });
+    </script>
+
+    {
+      !preview && siteSettings.analyticsToken && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: siteSettings.analyticsToken })}
+        />
+      )
+    }
+  </body>
+</html>

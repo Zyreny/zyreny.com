@@ -1,0 +1,166 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntrySlug, slugifyTaxonomy } from '../../lib/content';
+
+interface Props {
+  seriesName: string;
+  items: CollectionEntry<'articles'>[];
+  currentSlug: string;
+}
+
+const { seriesName, items, currentSlug } = Astro.props;
+const currentIndex = items.findIndex((a) => getEntrySlug(a) === currentSlug);
+const prev = currentIndex > 0 ? items[currentIndex - 1] : null;
+const next = currentIndex >= 0 && currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
+---
+
+<section class="series-box" aria-label={`系列文章：${seriesName}`}>
+  <div class="series-header">
+    <span class="eyebrow">SERIES</span>
+    <a href={`/articles/series/${slugifyTaxonomy(seriesName)}`} class="series-name">
+      {seriesName}（{currentIndex + 1} / {items.length}）
+    </a>
+  </div>
+
+  <ol class="series-list">
+    {
+      items.map((item, idx) => {
+        const slug = getEntrySlug(item);
+        const isCurrent = slug === currentSlug;
+        return (
+          <li class:list={{ current: isCurrent }}>
+            <span class="series-num">{String(idx + 1).padStart(2, '0')}</span>
+            {isCurrent ? (
+              <span>{item.data.title}（目前閱讀）</span>
+            ) : (
+              <a href={`/articles/${slug}`}>{item.data.title}</a>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  {
+    (prev || next) && (
+      <div class="series-pager">
+        {prev ? (
+          <a href={`/articles/${getEntrySlug(prev)}`} class="series-pager-link">
+            <span class="muted">← 上一篇</span>
+            <strong>{prev.data.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a href={`/articles/${getEntrySlug(next)}`} class="series-pager-link align-right">
+            <span class="muted">下一篇 →</span>
+            <strong>{next.data.title}</strong>
+          </a>
+        )}
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .series-box {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .series-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .series-name {
+    font-size: 1.05rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .series-name:hover {
+    color: var(--color-accent);
+  }
+
+  .series-list {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .series-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    color: var(--color-text-muted);
+  }
+
+  .series-list li.current {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .series-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-accent);
+  }
+
+  .series-list a {
+    text-decoration: none;
+  }
+
+  .series-list a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .series-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .series-pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-decoration: none;
+    font-size: 0.88rem;
+  }
+
+  .series-pager-link strong {
+    font-weight: 600;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .series-pager-link:hover strong {
+    color: var(--color-accent);
+  }
+
+  .align-right {
+    text-align: right;
+  }
+
+  @media (max-width: 600px) {
+    .series-pager {
+      grid-template-columns: 1fr;
+    }
+    .align-right {
+      text-align: left;
+    }
+  }
+</style>

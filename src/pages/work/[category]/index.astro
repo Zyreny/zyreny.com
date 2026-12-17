@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WorkCard from '../../../components/work/WorkCard.astro';
+import WorkFilter from '../../../components/work/WorkFilter.astro';
+import {
+  getAllWorks,
+  WORK_CATEGORY_META,
+  type WorkCategory,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const categories: WorkCategory[] = ['tools', 'design', 'photography', 'articles'];
+  return categories.map((category) => ({
+    params: { category },
+  }));
+}
+
+const category = Astro.params.category as WorkCategory;
+const meta = WORK_CATEGORY_META[category];
+const allWorks = await getAllWorks();
+const filtered = allWorks.filter((w) => w.category === category);
+
+const counts: Record<WorkCategory | 'all', number> = {
+  all: allWorks.length,
+  tools: allWorks.filter((w) => w.category === 'tools').length,
+  design: allWorks.filter((w) => w.category === 'design').length,
+  photography: allWorks.filter((w) => w.category === 'photography').length,
+  articles: allWorks.filter((w) => w.category === 'articles').length,
+};
+---
+
+<BaseLayout title={`作品集：${meta.label}`} description={meta.description}>
+  <section class="page-head container" data-reveal>
+    <span class="eyebrow">WORK / {category.toUpperCase()}</span>
+    <h1>{meta.label}</h1>
+    <p class="muted page-lead">{meta.description}</p>
+  </section>
+
+  <section class="container">
+    <WorkFilter active={category} counts={counts} />
+
+    {
+      filtered.length > 0 ? (
+        <div class="work-grid">
+          {filtered.map((item, idx) => (
+            <WorkCard item={item} priority={idx < 2} />
+          ))}
+        </div>
+      ) : (
+        <p class="muted">此類別目前尚無作品。</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: var(--space-7) var(--space-6);
+  }
+  .page-head h1 {
+    margin-top: 0.6rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+  .page-lead {
+    margin-top: 0.85rem;
+    max-width: 56ch;
+  }
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  @media (max-width: 760px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

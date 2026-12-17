@@ -1,0 +1,91 @@
+---
+import { isPreviewMode } from '../../lib/content';
+
+interface Props {
+  isDraft?: boolean;
+  publishAt?: Date;
+  substackSlug?: string;
+}
+
+const { isDraft = false, publishAt, substackSlug } = Astro.props;
+const preview = isPreviewMode();
+const isFuture = Boolean(publishAt && publishAt.getTime() > Date.now());
+---
+
+{
+  preview && (
+    <div class="preview-banner" role="status">
+      <div class="container preview-banner-inner">
+        <div class="preview-banner-left">
+          <span class="preview-dot" aria-hidden="true" />
+          <strong>預覽環境</strong>
+          {isDraft && <span class="preview-pill">草稿（正式站不可見）</span>}
+          {!isDraft && isFuture && publishAt && (
+            <span class="preview-pill">
+              排程發佈：{publishAt.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}
+            </span>
+          )}
+        </div>
+        <div class="preview-banner-actions">
+          {substackSlug && (
+            <a href={`/substack/${substackSlug}`} class="preview-link">
+              Substack 貼上版 ↗
+            </a>
+          )}
+          <a href="/admin/" class="preview-link">
+            開啟後台
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .preview-banner {
+    background: #111318;
+    color: #f3f4f6;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .preview-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1.25rem;
+    padding-block: 0.5rem;
+  }
+  .preview-banner-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+  }
+  .preview-pill {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    font-size: 0.76rem;
+  }
+  .preview-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .preview-link {
+    color: #93c5fd;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .preview-link:hover {
+    text-decoration: underline;
+  }
+</style>

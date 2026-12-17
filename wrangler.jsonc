@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zyreny-site",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "SITE_MODE": "production"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zyreny-db-prod",
+      "database_id": "d365a4ff-3c3b-4a16-a0e9-9bf6221eaacc",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "preview": {
+      "name": "zyreny-preview",
+      "vars": {
+        "SITE_MODE": "preview"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "zyreny-db-preview",
+          "database_id": "35d78c0b-2b76-40a5-aa84-10dd48c8d08b",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}

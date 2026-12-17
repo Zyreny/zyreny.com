@@ -1,0 +1,92 @@
+---
+import { socialSettings } from '../../lib/settings';
+
+const visibleLinks = socialSettings.links.filter((l) => l.visible);
+---
+
+<section class="contact-section" id="contact" data-reveal>
+  <div class="contact-card">
+    <div class="contact-copy">
+      <span class="eyebrow">CONTACT</span>
+      <h2>{socialSettings.contactHeading}</h2>
+      {socialSettings.contactNote && <p class="muted">{socialSettings.contactNote}</p>}
+    </div>
+
+    <div class="contact-actions">
+      {
+        socialSettings.email && (
+          <a href={`mailto:${socialSettings.email}`} class="btn btn-primary">
+            寄信給 {socialSettings.email}
+          </a>
+        )
+      }
+      {
+        socialSettings.substackUrl && (
+          <a
+            href={socialSettings.substackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+          >
+            訂閱 Substack 電子報 ↗
+          </a>
+        )
+      }
+      <div class="contact-social-row">
+        {
+          visibleLinks.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" class="tag">
+              {link.label} ↗
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    margin-top: var(--space-8);
+  }
+
+  .contact-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .contact-copy h2 {
+    margin-top: 0.55rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+  }
+
+  .contact-copy p {
+    margin-top: 0.85rem;
+    max-width: 44ch;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .contact-social-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .contact-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

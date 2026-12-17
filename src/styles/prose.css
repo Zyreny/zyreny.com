@@ -1,0 +1,255 @@
+/* 文章與長篇作品介紹的編輯排版樣式 */
+.prose {
+  font-size: 1.03rem;
+  line-height: 1.88;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.35em;
+}
+
+.prose h2 {
+  margin-top: 2.6em;
+  margin-bottom: 0.65em;
+  font-size: 1.48rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: 5.5rem;
+}
+
+.prose h3 {
+  margin-top: 2em;
+  margin-bottom: 0.5em;
+  font-size: 1.2rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose h4 {
+  margin-top: 1.6em;
+  font-size: 1.05rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--duration-fast) ease;
+}
+
+.prose a:hover {
+  color: var(--color-accent-hover);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.45rem;
+}
+
+.prose li + li {
+  margin-top: 0.45rem;
+}
+
+.prose blockquote {
+  padding: 0.35rem 0 0.35rem 1.25rem;
+  border-left: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin-block: 2.5rem;
+}
+
+.prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.14em 0.4em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+
+.prose pre {
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* 提示框（remark-alerts） */
+.prose .callout {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--callout-color, var(--color-accent));
+  background: color-mix(in srgb, var(--callout-color, var(--color-accent)) 6%, var(--color-surface));
+}
+
+.prose .callout-note { --callout-color: var(--color-accent); }
+.prose .callout-tip { --callout-color: #16a34a; }
+.prose .callout-important { --callout-color: #7c3aed; }
+.prose .callout-warning { --callout-color: #d97706; }
+.prose .callout-caution { --callout-color: #dc2626; }
+
+.prose .callout-title {
+  font-size: 0.86rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: var(--callout-color, var(--color-accent));
+  margin-bottom: 0.4rem;
+}
+
+.prose .callout > p + p {
+  margin-top: 0.65rem;
+}
+
+/* 圖片與圖說（rehype-figure） */
+.prose .prose-figure {
+  margin-block: 2rem;
+}
+
+.prose .prose-zoom-trigger {
+  display: block;
+  text-decoration: none;
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.prose .prose-figure img {
+  width: 100%;
+  height: auto;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.prose .prose-zoom-trigger:hover img {
+  transform: scale(1.015);
+}
+
+.prose .prose-figure figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* YouTube 與社群嵌入（remark-embeds） */
+.prose .embed-video {
+  margin-block: 2rem;
+}
+
+.prose .embed-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #000;
+}
+
+.prose .embed-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.prose .embed-video figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.prose .embed-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "host arrow"
+    "title arrow";
+  align-items: center;
+  gap: 0.2rem 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-out);
+}
+
+.prose .embed-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+  color: var(--color-text);
+}
+
+.prose .embed-card-host {
+  grid-area: host;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.prose .embed-card-title {
+  grid-area: title;
+  font-weight: 550;
+  font-size: 0.96rem;
+}
+
+.prose .embed-card-arrow {
+  grid-area: arrow;
+  color: var(--color-accent);
+  font-size: 1.1rem;
+}
+
+/* GFM 註腳與參考文獻 */
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.prose .footnotes h2 {
+  font-size: 0.92rem;
+  margin-top: 0;
+  border-bottom: 0;
+  color: var(--color-text-muted);
+}
+
+.prose sup a[data-footnote-ref] {
+  text-decoration: none;
+  padding: 0 0.18rem;
+  font-weight: 600;
+}

@@ -1,0 +1,140 @@
+---
+interface Props {
+  contentId: string;
+}
+
+const { contentId } = Astro.props;
+---
+
+<div class="engagement-bar" data-engagement data-content-id={contentId}>
+  <div class="engagement-stat" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+    <span data-views-count>—</span>
+    <span class="engagement-unit">次瀏覽</span>
+  </div>
+
+  <button type="button" class="like-btn" data-like-btn aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </svg>
+    <span data-likes-count>—</span>
+    <span data-like-label>喜歡</span>
+  </button>
+</div>
+
+<script>
+  function initEngagementBars() {
+    const bars = document.querySelectorAll<HTMLElement>('[data-engagement]');
+    bars.forEach((bar) => {
+      if (bar.dataset.initialized === 'true') return;
+      bar.dataset.initialized = 'true';
+
+      const id = bar.dataset.contentId;
+      if (!id) return;
+
+      const viewsEl = bar.querySelector<HTMLElement>('[data-views-count]');
+      const likesEl = bar.querySelector<HTMLElement>('[data-likes-count]');
+      const likeBtn = bar.querySelector<HTMLButtonElement>('[data-like-btn]');
+      const likeLabel = bar.querySelector<HTMLElement>('[data-like-label]');
+
+      const setLikedState = (liked: boolean) => {
+        if (!likeBtn) return;
+        likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        likeBtn.classList.toggle('is-liked', liked);
+        if (likeLabel) likeLabel.textContent = liked ? '已喜歡' : '喜歡';
+      };
+
+      // 記錄瀏覽並取回最新統計（後端負責 N 小時去重）
+      fetch(`/api/views/${id}`, { method: 'POST' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (viewsEl && typeof data.views === 'number') {
+            viewsEl.textContent = data.views.toLocaleString('zh-TW');
+          }
+          if (likesEl && typeof data.likes === 'number') {
+            likesEl.textContent = data.likes.toLocaleString('zh-TW');
+          }
+          setLikedState(Boolean(data.liked));
+        })
+        .catch(() => {
+          if (viewsEl) viewsEl.textContent = '0';
+          if (likesEl) likesEl.textContent = '0';
+        });
+
+      likeBtn?.addEventListener('click', async () => {
+        if (likeBtn.getAttribute('aria-pressed') === 'true') return;
+        likeBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/likes/${id}`, { method: 'POST' });
+          if (res.ok) {
+            const data = await res.json();
+            if (likesEl && typeof data.likes === 'number') {
+              likesEl.textContent = data.likes.toLocaleString('zh-TW');
+            }
+            setLikedState(Boolean(data.liked));
+          }
+        } finally {
+          likeBtn.disabled = false;
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initEngagementBars);
+</script>
+
+<style>
+  .engagement-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.86rem;
+    color: var(--color-text-muted);
+  }
+
+  .engagement-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .engagement-unit {
+    font-size: 0.8rem;
+  }
+
+  .like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  }
+
+  .like-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .like-btn.is-liked {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .like-btn.is-liked svg {
+    fill: currentColor;
+  }
+</style>

@@ -1,0 +1,38 @@
+{
+  "email": "hello@zyreny.com",
+  "contactHeading": "保持聯繫",
+  "contactNote": "歡迎就合作提案、設計交流、攝影計畫或任何想法來信，或透過以下社群平台找到我。",
+  "substackUrl": "",
+  "links": [
+    {
+      "platform": "github",
+      "label": "GitHub",
+      "url": "https://github.com/Zyreny",
+      "visible": true
+    },
+    {
+      "platform": "instagram",
+      "label": "Instagram",
+      "url": "https://instagram.com",
+      "visible": true
+    },
+    {
+      "platform": "threads",
+      "label": "Threads",
+      "url": "https://threads.net",
+      "visible": true
+    },
+    {
+      "platform": "x",
+      "label": "X",
+      "url": "https://x.com",
+      "visible": true
+    },
+    {
+      "platform": "substack",
+      "label": "Substack",
+      "url": "https://substack.com",
+      "visible": false
+    }
+  ]
+}

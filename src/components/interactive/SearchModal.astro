@@ -1,0 +1,241 @@
+<dialog class="search-dialog" id="search-dialog" aria-label="搜尋全站內容">
+  <div class="search-shell">
+    <div class="search-input-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="搜尋文章、作品、攝影或關鍵字…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="search-close" data-search-close aria-label="關閉搜尋">
+        ESC
+      </button>
+    </div>
+
+    <div class="search-results" id="search-results" role="region" aria-live="polite">
+      <p class="search-hint muted">輸入關鍵字即可即時搜尋全站文章與作品。</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type PagefindResultItem = {
+    url: string;
+    excerpt: string;
+    meta?: { title?: string };
+  };
+
+  type PagefindModule = {
+    init: () => Promise<void>;
+    search: (query: string) => Promise<{
+      results: Array<{ data: () => Promise<PagefindResultItem> }>;
+    }>;
+  };
+
+  let pagefindPromise: Promise<PagefindModule | null> | null = null;
+
+  function loadPagefind(): Promise<PagefindModule | null> {
+    if (!pagefindPromise) {
+      const url = '/pagefind/pagefind.js';
+      pagefindPromise = import(/* @vite-ignore */ url)
+        .then(async (mod: PagefindModule) => {
+          await mod.init();
+          return mod;
+        })
+        .catch(() => null);
+    }
+    return pagefindPromise;
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function initSearchModal() {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results');
+    if (!dialog || !input || !resultsEl) return;
+
+    const openDialog = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        loadPagefind();
+      }
+      input.focus();
+      input.select();
+    };
+
+    const closeDialog = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    document.querySelectorAll('[data-search-open]').forEach((btn) => {
+      if ((btn as HTMLElement).dataset.searchBound === 'true') return;
+      (btn as HTMLElement).dataset.searchBound = 'true';
+      btn.addEventListener('click', openDialog);
+    });
+
+    if (dialog.dataset.searchBound !== 'true') {
+      dialog.dataset.searchBound = 'true';
+
+      dialog.querySelector('[data-search-close]')?.addEventListener('click', closeDialog);
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) closeDialog();
+      });
+
+      let debounceTimer: number | undefined;
+      input.addEventListener('input', () => {
+        window.clearTimeout(debounceTimer);
+        const query = input.value.trim();
+        if (!query) {
+          resultsEl.innerHTML = '<p class="search-hint muted">輸入關鍵字即可即時搜尋全站文章與作品。</p>';
+          return;
+        }
+        debounceTimer = window.setTimeout(async () => {
+          const pf = await loadPagefind();
+          if (!pf) {
+            resultsEl.innerHTML =
+              '<p class="search-hint muted">搜尋索引尚未建立（請先執行 <code>npm run build</code> 後預覽）。</p>';
+            return;
+          }
+          const search = await pf.search(query);
+          const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+          if (top.length === 0) {
+            resultsEl.innerHTML = `<p class="search-hint muted">找不到與「${escapeHtml(query)}」相符的內容。</p>`;
+            return;
+          }
+          resultsEl.innerHTML = top
+            .map(
+              (item) => `<a class="search-result-item" href="${item.url}">
+                <strong class="search-result-title">${escapeHtml(item.meta?.title || item.url)}</strong>
+                <span class="search-result-excerpt">${item.excerpt}</span>
+              </a>`
+            )
+            .join('');
+          resultsEl.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDialog));
+        }, 140);
+      });
+    }
+
+    if (!(window as unknown as { __zyrenySearchKeyBound?: boolean }).__zyrenySearchKeyBound) {
+      (window as unknown as { __zyrenySearchKeyBound?: boolean }).__zyrenySearchKeyBound = true;
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const dlg = document.getElementById('search-dialog') as HTMLDialogElement | null;
+          const inp = document.getElementById('search-input') as HTMLInputElement | null;
+          if (!dlg || !inp) return;
+          if (dlg.open) {
+            dlg.close();
+          } else {
+            dlg.showModal();
+            loadPagefind();
+            inp.focus();
+          }
+        }
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initSearchModal);
+</script>
+
+<style>
+  .search-dialog {
+    width: min(640px, calc(100vw - 2rem));
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    margin-top: min(14vh, 110px);
+  }
+
+  .search-dialog::backdrop {
+    background: rgba(10, 12, 16, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .search-input-row input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    font-size: 1rem;
+    color: var(--color-text);
+    outline: none;
+  }
+
+  .search-close {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 5px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .search-results {
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    padding: 0.75rem;
+  }
+
+  .search-hint {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  :global(.search-result-item) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) ease;
+  }
+
+  :global(.search-result-item:hover) {
+    background: var(--color-accent-soft);
+  }
+
+  :global(.search-result-title) {
+    font-size: 0.96rem;
+    color: var(--color-text);
+  }
+
+  :global(.search-result-excerpt) {
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+
+  :global(.search-result-excerpt mark) {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+</style>

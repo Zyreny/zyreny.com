@@ -1,0 +1,98 @@
+---
+interface Attachment {
+  title: string;
+  file: string;
+  description?: string;
+}
+
+interface Props {
+  attachments: Attachment[];
+}
+
+const { attachments } = Astro.props;
+---
+
+{
+  attachments.length > 0 && (
+    <section class="attachments-box" aria-label="附件下載">
+      <p class="attachments-heading">附件與原檔下載</p>
+      <ul class="attachments-list">
+        {attachments.map((att) => (
+          <li>
+            <a
+              href={att.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              class="attachment-item"
+            >
+              <div>
+                <span class="attachment-title">{att.title}</span>
+                {att.description && <p class="attachment-desc muted">{att.description}</p>}
+              </div>
+              <span class="attachment-action">下載 ↓</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .attachments-box {
+    margin-block: 2rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .attachments-heading {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .attachments-list {
+    list-style: none;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .attachment-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .attachment-item:hover {
+    border-color: var(--color-accent);
+  }
+
+  .attachment-title {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .attachment-desc {
+    font-size: 0.82rem;
+    margin-top: 0.15rem;
+  }
+
+  .attachment-action {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+</style>

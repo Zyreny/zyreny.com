@@ -1,0 +1,150 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  getEntrySlug,
+  getVisibleArticles,
+  isPreviewMode,
+} from '../../lib/content';
+import {
+  buildSubstackFooterNote,
+  buildSubstackHeaderNote,
+} from '../../lib/substack';
+
+export async function getStaticPaths() {
+  // 嚴格隔離：正式站完全不產出 /substack/* 頁面
+  if (!isPreviewMode()) return [];
+
+  const articles = await getVisibleArticles();
+  return articles
+    .filter((a) => a.data.newsletter)
+    .map((article) => ({
+      params: { slug: getEntrySlug(article) },
+      props: { article },
+    }));
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const slug = getEntrySlug(article);
+const { Content } = await render(article);
+const canonicalUrl = `https://zyreny.com/articles/${slug}`;
+const headerNote = buildSubstackHeaderNote(canonicalUrl, article.data.summary);
+const footerNote = buildSubstackFooterNote(canonicalUrl);
+---
+
+<BaseLayout
+  title={`Substack 貼上版：${article.data.title}`}
+  noindex={true}
+  isDraft={article.data.draft}
+  publishAt={article.data.publishAt}
+>
+  <section class="substack-page container-narrow">
+    <div class="substack-toolbar">
+      <div>
+        <span class="eyebrow">SUBSTACK EXPORT（僅預覽站可見）</span>
+        <h1>{article.data.title}</h1>
+        <p class="muted">
+          按下「一鍵複製（保留格式）」後，直接貼到 Substack 新文章編輯器即可。
+        </p>
+      </div>
+
+      <div class="substack-actions">
+        <button type="button" class="btn btn-primary" id="copy-rich-btn">
+          一鍵複製（保留格式）
+        </button>
+        <a href={`/articles/${slug}`} class="btn">返回文章預覽</a>
+      </div>
+      <p class="copy-status muted" id="copy-status" aria-live="polite"></p>
+    </div>
+
+    <div class="substack-preview prose" id="substack-content">
+      <div set:html={headerNote} />
+      <Content />
+      <div set:html={footerNote} />
+    </div>
+  </section>
+
+  <script>
+    function initSubstackCopy() {
+      const btn = document.getElementById('copy-rich-btn');
+      const box = document.getElementById('substack-content');
+      const status = document.getElementById('copy-status');
+      if (!btn || !box || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', async () => {
+        // 複製前將站內相對連結轉為正式站絕對網址
+        const clone = box.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((a) => {
+          a.href = `https://zyreny.com${a.getAttribute('href')}`;
+        });
+        clone.querySelectorAll<HTMLImageElement>('img[src^="/"]').forEach((img) => {
+          img.src = `https://zyreny.com${img.getAttribute('src')}`;
+        });
+
+        const html = clone.innerHTML;
+        const text = clone.innerText;
+
+        try {
+          if (navigator.clipboard && 'ClipboardItem' in window) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/html': new Blob([html], { type: 'text/html' }),
+                'text/plain': new Blob([text], { type: 'text/plain' }),
+              }),
+            ]);
+          } else {
+            await navigator.clipboard.writeText(text);
+          }
+          if (status) status.textContent = '已複製！請直接到 Substack 編輯器貼上（⌘V / Ctrl+V）。';
+        } catch {
+          if (status) status.textContent = '無法自動寫入剪貼簿，請手動全選下方區塊複製。';
+        }
+      });
+    }
+
+    document.addEventListener('astro:page-load', initSubstackCopy);
+  </script>
+</BaseLayout>
+
+<style>
+  .substack-page {
+    padding-top: var(--space-7);
+  }
+  .substack-toolbar {
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    margin-bottom: 2rem;
+  }
+  .substack-toolbar h1 {
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
+  }
+  .substack-toolbar p {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .substack-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .copy-status {
+    min-height: 1.4em;
+    font-size: 0.85rem;
+    color: var(--color-accent);
+  }
+  .substack-preview {
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border);
+    background: var(--color-surface);
+  }
+</style>

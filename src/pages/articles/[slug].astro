@@ -1,0 +1,37 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import {
+  getEntrySlug,
+  getSeriesGroups,
+  getVisibleArticles,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const articles = await getVisibleArticles();
+  const seriesMap = getSeriesGroups(articles);
+
+  return articles.map((article) => {
+    const slug = getEntrySlug(article);
+    const seriesItems = article.data.series
+      ? seriesMap.get(article.data.series.name) ?? []
+      : [];
+    return {
+      params: { slug },
+      props: { article, seriesItems },
+    };
+  });
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  seriesItems: CollectionEntry<'articles'>[];
+}
+
+const { article, seriesItems } = Astro.props;
+const { Content, headings } = await render(article);
+---
+
+<ArticleLayout article={article} headings={headings} seriesItems={seriesItems}>
+  <Content />
+</ArticleLayout>

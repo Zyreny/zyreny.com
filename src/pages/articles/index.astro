@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/article/ArticleCard.astro';
+import {
+  getArticleTagMap,
+  getSeriesGroups,
+  getVisibleArticles,
+  slugifyTaxonomy,
+} from '../../lib/content';
+
+const articles = await getVisibleArticles();
+const tagMap = getArticleTagMap(articles);
+const seriesMap = getSeriesGroups(articles);
+const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1].length - a[1].length);
+const sortedSeries = Array.from(seriesMap.entries());
+---
+
+<BaseLayout
+  title="文章"
+  description="Zyreny 的專題筆記、深度報導、學術報告與開發思考。"
+>
+  <section class="page-head container" data-reveal>
+    <div class="articles-head-row">
+      <div>
+        <span class="eyebrow">ARTICLES</span>
+        <h1>文章</h1>
+        <p class="muted page-lead">
+          開發筆記、設計思考、學術報告與深度報導。也可透過 RSS 訂閱最新更新。
+        </p>
+      </div>
+      <a href="/rss.xml" class="btn">RSS 訂閱</a>
+    </div>
+  </section>
+
+  {
+    sortedSeries.length > 0 && (
+      <section class="container series-strip" data-reveal>
+        <p class="strip-label">專題系列</p>
+        <div class="series-cards">
+          {sortedSeries.map(([name, list]) => (
+            <a href={`/articles/series/${slugifyTaxonomy(name)}`} class="series-pill-card">
+              <strong>{name}</strong>
+              <span class="muted">{list.length} 篇</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    sortedTags.length > 0 && (
+      <section class="container tags-strip" data-reveal>
+        <p class="strip-label">標籤</p>
+        <div class="tags-cloud">
+          {sortedTags.map(([tag, list]) => (
+            <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
+              #{tag} ({list.length})
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container articles-main">
+    {
+      articles.length > 0 ? (
+        <div class="article-list">
+          {articles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      ) : (
+        <p class="muted">目前尚未有已發佈文章。</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .articles-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .page-head h1 {
+    margin-top: 0.6rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .page-lead {
+    margin-top: 0.85rem;
+    max-width: 56ch;
+  }
+
+  .strip-label {
+    font-size: 0.76rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .series-strip,
+  .tags-strip {
+    margin-bottom: 2rem;
+  }
+
+  .series-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .series-pill-card {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.65rem 1.05rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .series-pill-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .articles-main {
+    margin-top: 2.5rem;
+  }
+
+  .article-list {
+    max-width: 820px;
+  }
+</style>

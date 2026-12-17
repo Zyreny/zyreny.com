@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "type": "activity",
+      "title": "個人網站 v2 架構重製",
+      "org": "zyreny.com",
+      "period": "2026 — 至今",
+      "summary": "以 Astro 與 Cloudflare 全端架構重新規劃個人品牌、作品集與視覺化後台工作流。",
+      "url": "https://zyreny.com"
+    },
+    {
+      "type": "other",
+      "title": "Zyruls 短網址與 API 專案",
+      "org": "獨立開發",
+      "period": "2025",
+      "summary": "從零打造支援自訂代碼、到期時間、密碼保護與 Open Graph 預覽的短網址服務。",
+      "url": ""
+    },
+    {
+      "type": "education",
+      "title": "臺中在地就學中",
+      "org": "臺灣・臺中",
+      "period": "進行中",
+      "summary": "持續自學前端架構、視覺設計系統、攝影與專題研究寫作。",
+      "url": ""
+    }
+  ]
+}

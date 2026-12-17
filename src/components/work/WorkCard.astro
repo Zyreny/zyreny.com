@@ -1,0 +1,141 @@
+---
+import {
+  formatDateZh,
+  isScheduledFuture,
+  WORK_CATEGORY_META,
+  type UnifiedWorkItem,
+} from '../../lib/content';
+import Picture from '../media/Picture.astro';
+
+interface Props {
+  item: UnifiedWorkItem;
+  priority?: boolean;
+}
+
+const { item, priority = false } = Astro.props;
+const categoryLabel = WORK_CATEGORY_META[item.category].label;
+const isFuture = isScheduledFuture(item);
+---
+
+<article class="work-card" data-reveal>
+  <a href={item.href} class="work-card-link">
+    <div class="work-card-media">
+      <Picture
+        src={item.cover}
+        alt={item.coverAlt}
+        widths={[480, 960]}
+        sizes="(max-width: 768px) 100vw, 520px"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        class="work-card-img"
+      />
+    </div>
+
+    <div class="work-card-body">
+      <div class="work-card-meta">
+        <span class="work-category">{categoryLabel}</span>
+        {item.metaBadge && <span class="work-dot" aria-hidden="true">·</span>}
+        {item.metaBadge && <span class="muted">{item.metaBadge}</span>}
+        <span class="work-date muted">{formatDateZh(item.date)}</span>
+      </div>
+
+      <h3 class="work-card-title">
+        {item.title}
+        {item.draft && <span class="badge-draft">草稿</span>}
+        {!item.draft && isFuture && <span class="badge-draft">排程</span>}
+      </h3>
+
+      {item.summary && <p class="work-card-summary muted">{item.summary}</p>}
+    </div>
+  </a>
+</article>
+
+<style>
+  .work-card {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    overflow: hidden;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .work-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    transform: translateY(calc(-3px * var(--motion-scale)));
+  }
+
+  .work-card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+  }
+
+  .work-card-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-text) 4%, var(--color-bg));
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .work-card-media :global(.work-card-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .work-card:hover .work-card-media :global(.work-card-img) {
+    transform: scale(calc(1 + 0.03 * var(--motion-scale)));
+  }
+
+  .work-card-body {
+    padding: 1.25rem 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+
+  .work-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+  }
+
+  .work-category {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .work-date {
+    margin-left: auto;
+  }
+
+  .work-card-title {
+    font-size: 1.12rem;
+    font-weight: 650;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .work-card:hover .work-card-title {
+    color: var(--color-accent);
+  }
+
+  .work-card-summary {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

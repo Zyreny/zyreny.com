@@ -1,0 +1,333 @@
+# Sveltia CMS 設定檔
+# 注意：本檔案為公開靜態資源，絕對不可放入 R2 secret_access_key！
+# 首次開啟媒體庫時 Sveltia 會在瀏覽器提示輸入 Secret Access Key 並安全存於本機。
+
+backend:
+  name: github
+  repo: Zyreny/zyreny.com
+  branch: refactor # M5 正式上線時切換為 main
+  base_url: https://cms-auth.zyreny.com # 部署 sveltia-cms-auth Worker 後填入實際網址
+
+site_url: https://zyreny.com
+display_url: https://preview.zyreny.com
+locale: zh-tw
+
+# 預設本地媒體回退（非 R2 時使用）
+media_folder: public/uploads
+public_folder: /uploads
+
+# Cloudflare R2 外部媒體庫（部署完成後請填入你的 account_id、bucket 與 access_key_id）
+media_libraries:
+  cloudflare_r2:
+    account_id: f7c891a71c1fcac929c87a14c203d6d6
+    bucket: zyreny-assets
+    access_key_id: b87058203b6fa7aac90f657f3f7b4cd6
+    public_url: https://assets.zyreny.com
+    prefix: uploads/
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+# 單一設定檔（Singletons）
+singletons:
+  - name: profile
+    label: 個人資料與自介
+    file: src/content/settings/profile.json
+    icon: person
+    fields:
+      - { name: name, label: 名稱, widget: string }
+      - { name: tagline, label: 一句話標語, widget: string, required: false }
+      - { name: location, label: 所在地, widget: string, required: false }
+      - { name: avatar, label: 頭像, widget: image, required: false }
+      - { name: shortBio, label: 首頁簡短自介, widget: text }
+      - { name: longBio, label: 關於頁完整自介（支援 Markdown）, widget: markdown }
+      - { name: skills, label: 專長與關注領域, widget: list, required: false }
+
+  - name: experience
+    label: 經歷時間軸
+    file: src/content/settings/experience.json
+    icon: timeline
+    fields:
+      - name: items
+        label: 經歷條目
+        widget: list
+        fields:
+          - name: type
+            label: 類別
+            widget: select
+            default: other
+            options:
+              - { label: 學歷, value: education }
+              - { label: 得獎, value: award }
+              - { label: 競賽, value: competition }
+              - { label: 活動, value: activity }
+              - { label: 其他, value: other }
+          - { name: title, label: 標題, widget: string }
+          - { name: org, label: 單位／學校／主辦, widget: string, required: false }
+          - { name: period, label: 時間區間（例：2025 — 2026）, widget: string, required: false }
+          - { name: summary, label: 簡述, widget: text, required: false }
+          - { name: url, label: 相關連結, widget: string, required: false }
+
+  - name: social
+    label: 聯絡方式與社群連結
+    file: src/content/settings/social.json
+    icon: share
+    fields:
+      - { name: email, label: Email, widget: string, required: false }
+      - { name: contactHeading, label: 聯絡區塊標題, widget: string, default: 保持聯繫 }
+      - { name: contactNote, label: 聯絡說明文字, widget: text, required: false }
+      - { name: substackUrl, label: Substack 訂閱網址, widget: string, required: false }
+      - name: links
+        label: 社群連結清單
+        widget: list
+        fields:
+          - { name: platform, label: 平台代碼（github / instagram / threads / x / discord / medium / substack）, widget: string }
+          - { name: label, label: 顯示名稱, widget: string }
+          - { name: url, label: 連結網址, widget: string }
+          - { name: visible, label: 顯示於網站, widget: boolean, default: true }
+
+  - name: home
+    label: 首頁與精選排序
+    file: src/content/settings/home.json
+    icon: home
+    fields:
+      - { name: heroEyebrow, label: 頂部小標, widget: string, required: false }
+      - { name: heroHeading, label: 主標題, widget: string }
+      - { name: featuredWorkLimit, label: 首頁精選作品數量上限, widget: number, value_type: int, default: 6 }
+      - { name: latestArticleLimit, label: 首頁最新文章數量上限, widget: number, value_type: int, default: 4 }
+      - name: featuredOrder
+        label: 手動精選作品順序（留空則依各作品的「精選」勾選自動排序）
+        widget: list
+        required: false
+        fields:
+          - name: category
+            label: 類別
+            widget: select
+            options:
+              - { label: 小工具, value: tools }
+              - { label: 平面設計, value: design }
+              - { label: 攝影, value: photography }
+              - { label: 文章, value: articles }
+          - { name: slug, label: 作品網址代稱（slug）, widget: string }
+
+  - name: theme
+    label: 主題與設計權杖
+    file: src/content/settings/theme.json
+    icon: palette
+    fields:
+      - name: colors
+        label: 色彩設定
+        widget: object
+        fields:
+          - name: light
+            label: 淺色主題
+            widget: object
+            fields:
+              - { name: accent, label: 主色, widget: color, default: "#2885e2" }
+              - { name: accentHover, label: 主色 Hover, widget: color, default: "#1d6fc2" }
+              - { name: bg, label: 背景色, widget: color, default: "#fafafa" }
+              - { name: surface, label: 卡片表面色, widget: color, default: "#ffffff" }
+              - { name: text, label: 主文字色, widget: color, default: "#111318" }
+              - { name: textMuted, label: 次要文字色, widget: color, default: "#59606d" }
+              - { name: border, label: 邊線色, widget: color, default: "#e5e7eb" }
+          - name: dark
+            label: 深色主題
+            widget: object
+            fields:
+              - { name: accent, label: 主色, widget: color, default: "#4ca0f0" }
+              - { name: accentHover, label: 主色 Hover, widget: color, default: "#70b5f5" }
+              - { name: bg, label: 背景色, widget: color, default: "#0b0d11" }
+              - { name: surface, label: 卡片表面色, widget: color, default: "#12161d" }
+              - { name: text, label: 主文字色, widget: color, default: "#f1f3f5" }
+              - { name: textMuted, label: 次要文字色, widget: color, default: "#98a1b0" }
+              - { name: border, label: 邊線色, widget: color, default: "#222834" }
+      - name: typography
+        label: 字型與字級
+        widget: object
+        fields:
+          - { name: sansFamily, label: 無襯線字型家族（CSS font-family）, widget: string }
+          - { name: serifFamily, label: 襯線字型家族, widget: string }
+          - { name: monoFamily, label: 等寬字型家族, widget: string }
+          - { name: baseFontSizePx, label: 基礎字級（px，14–20）, widget: number, value_type: int, min: 14, max: 20, default: 16 }
+          - { name: headingScale, label: 標題比例（1.1–1.5）, widget: number, value_type: float, min: 1.1, max: 1.5, step: 0.05, default: 1.25 }
+          - name: customFonts
+            label: 自訂字型檔（上傳至 R2 後填入名稱與檔案）
+            widget: list
+            required: false
+            fields:
+              - { name: name, label: 字型名稱（font-family）, widget: string }
+              - { name: fileUrl, label: 字型檔案（.woff2 / .woff / .ttf）, widget: file }
+              - { name: weight, label: 字重（例：400 或 100 900）, widget: string, default: "400" }
+              - { name: style, label: 樣式, widget: select, options: [normal, italic], default: normal }
+      - name: layout
+        label: 版面與圓角
+        widget: object
+        fields:
+          - { name: radiusSm, label: 小圓角, widget: string, default: "6px" }
+          - { name: radiusMd, label: 中圓角, widget: string, default: "12px" }
+          - { name: radiusLg, label: 大圓角, widget: string, default: "20px" }
+          - { name: maxWidth, label: 內容最大寬度, widget: string, default: "1120px" }
+      - name: motion
+        label: 動畫強度
+        widget: object
+        fields:
+          - name: level
+            label: 動畫層級
+            widget: select
+            default: normal
+            options:
+              - { label: 細微（Subtle）, value: subtle }
+              - { label: 標準（Normal）, value: normal }
+              - { label: 停用（Reduced）, value: reduced }
+
+  - name: site
+    label: 全站設定
+    file: src/content/settings/site.json
+    icon: settings
+    fields:
+      - { name: title, label: 網站名稱, widget: string }
+      - { name: description, label: 網站描述（SEO）, widget: text }
+      - { name: author, label: 作者名稱, widget: string }
+      - { name: defaultOgImage, label: 全站預設分享圖（OG Image）, widget: image, required: false }
+      - { name: viewDedupeHours, label: 瀏覽數去重時數（小時）, widget: number, value_type: int, min: 1, max: 168, default: 6 }
+      - { name: analyticsToken, label: Cloudflare Web Analytics Token, widget: string, required: false }
+      - { name: copyright, label: 頁尾版權文字, widget: string }
+
+# 內容集合（Collections）
+collections:
+  - name: articles
+    label: 文章與報導
+    label_singular: 文章
+    folder: src/content/articles
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{year}}-{{month}}-{{day}})"
+    fields:
+      - { name: title, label: 標題, widget: string }
+      - { name: slug, label: 網址代稱（小寫英數與連字號）, widget: string, required: false }
+      - { name: date, label: 發佈日期, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: updated, label: 最後更新日期, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false }
+      - { name: draft, label: 草稿（勾選後不顯示於正式站）, widget: boolean, default: false }
+      - { name: publishAt, label: 排程發佈時間（選填，留空為立即發佈）, widget: datetime, required: false }
+      - { name: summary, label: 摘要, widget: text }
+      - { name: cover, label: 封面圖, widget: image, required: false }
+      - { name: coverAlt, label: 封面替代文字, widget: string, required: false }
+      - { name: tags, label: 標籤, widget: list, required: false }
+      - { name: featured, label: 首頁精選, widget: boolean, default: false }
+      - { name: showInWork, label: 同時放進作品集（文章類別）, widget: boolean, default: false }
+      - { name: newsletter, label: 產生 Substack 電子報貼上版, widget: boolean, default: false }
+      - name: series
+        label: 系列文章（選填）
+        widget: object
+        required: false
+        fields:
+          - { name: name, label: 系列名稱, widget: string, required: false }
+          - { name: order, label: 系列排序（數字）, widget: number, value_type: int, default: 1, required: false }
+      - name: attachments
+        label: 附件下載（PDF 等）
+        widget: list
+        required: false
+        fields:
+          - { name: title, label: 附件名稱, widget: string }
+          - { name: file, label: 檔案, widget: file }
+          - { name: description, label: 說明, widget: string, required: false }
+      - { name: ogImage, label: 自訂分享圖（留空則自動產生）, widget: image, required: false }
+      - { name: lang, label: 語言, widget: select, options: ["zh-TW", "en"], default: "zh-TW" }
+      - { name: body, label: 內文, widget: markdown }
+
+  - name: tools
+    label: 作品：小工具
+    label_singular: 小工具
+    folder: src/content/tools
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: 作品名稱, widget: string }
+      - { name: slug, label: 網址代稱, widget: string, required: false }
+      - { name: date, label: 日期, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: draft, label: 草稿, widget: boolean, default: false }
+      - { name: publishAt, label: 排程發佈時間, widget: datetime, required: false }
+      - { name: summary, label: 簡短介紹, widget: text }
+      - { name: cover, label: 封面截圖, widget: image, required: false }
+      - { name: coverAlt, label: 封面替代文字, widget: string, required: false }
+      - name: status
+        label: 維護狀態
+        widget: select
+        default: active
+        options:
+          - { label: 運行中, value: active }
+          - { label: 維護中, value: maintained }
+          - { label: 已封存, value: archived }
+      - { name: stack, label: 技術棧, widget: list, required: false }
+      - { name: url, label: 線上體驗網址, widget: string, required: false }
+      - { name: repo, label: GitHub 倉庫網址, widget: string, required: false }
+      - { name: tags, label: 標籤, widget: list, required: false }
+      - { name: featured, label: 首頁精選, widget: boolean, default: false }
+      - { name: ogImage, label: 自訂分享圖, widget: image, required: false }
+      - { name: lang, label: 語言, widget: select, options: ["zh-TW", "en"], default: "zh-TW" }
+      - { name: body, label: 詳細介紹, widget: markdown }
+
+  - name: design
+    label: 作品：平面設計
+    label_singular: 平面設計
+    folder: src/content/design
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: 作品名稱, widget: string }
+      - { name: slug, label: 網址代稱, widget: string, required: false }
+      - { name: date, label: 日期, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: draft, label: 草稿, widget: boolean, default: false }
+      - { name: publishAt, label: 排程發佈時間, widget: datetime, required: false }
+      - { name: summary, label: 作品摘要, widget: text }
+      - { name: cover, label: 封面圖, widget: image, required: false }
+      - { name: coverAlt, label: 封面替代文字, widget: string, required: false }
+      - { name: purpose, label: 用途／專案類型, widget: string, required: false }
+      - { name: client, label: 委託方, widget: string, required: false }
+      - { name: software, label: 使用軟體, widget: list, required: false }
+      - name: images
+        label: 作品圖集
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: 圖片, widget: image }
+          - { name: alt, label: 替代文字, widget: string, required: false }
+          - { name: caption, label: 圖說, widget: string, required: false }
+      - { name: tags, label: 標籤, widget: list, required: false }
+      - { name: featured, label: 首頁精選, widget: boolean, default: false }
+      - { name: ogImage, label: 自訂分享圖, widget: image, required: false }
+      - { name: lang, label: 語言, widget: select, options: ["zh-TW", "en"], default: "zh-TW" }
+      - { name: body, label: 設計理念與說明, widget: markdown }
+
+  - name: photography
+    label: 作品：攝影系列
+    label_singular: 攝影系列
+    folder: src/content/photography
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { name: title, label: 系列名稱, widget: string }
+      - { name: slug, label: 網址代稱, widget: string, required: false }
+      - { name: date, label: 拍攝日期, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - { name: draft, label: 草稿, widget: boolean, default: false }
+      - { name: publishAt, label: 排程發佈時間, widget: datetime, required: false }
+      - { name: summary, label: 系列介紹, widget: text }
+      - { name: cover, label: 系列封面, widget: image, required: false }
+      - { name: coverAlt, label: 封面替代文字, widget: string, required: false }
+      - { name: location, label: 拍攝地點, widget: string, required: false }
+      - { name: gear, label: 主要器材, widget: string, required: false }
+      - name: photos
+        label: 系列照片（原圖建議長邊 ≤ 4000px，建置時自動讀取 EXIF）
+        widget: list
+        required: false
+        fields:
+          - { name: src, label: 照片, widget: image }
+          - { name: alt, label: 替代文字, widget: string, required: false }
+          - { name: caption, label: 照片說明, widget: string, required: false }
+      - { name: tags, label: 標籤, widget: list, required: false }
+      - { name: featured, label: 首頁精選, widget: boolean, default: false }
+      - { name: ogImage, label: 自訂分享圖, widget: image, required: false }
+      - { name: lang, label: 語言, widget: select, options: ["zh-TW", "en"], default: "zh-TW" }
+      - { name: body, label: 拍攝背景與文字, widget: markdown }

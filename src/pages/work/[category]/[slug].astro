@@ -1,0 +1,344 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Picture from '../../../components/media/Picture.astro';
+import LightboxGallery from '../../../components/media/LightboxGallery.astro';
+import EngagementBar from '../../../components/interactive/EngagementBar.astro';
+import {
+  formatDateZh,
+  getEntrySlug,
+  getVisibleDesign,
+  getVisiblePhotography,
+  getVisibleTools,
+  WORK_CATEGORY_META,
+} from '../../../lib/content';
+import { siteSettings } from '../../../lib/settings';
+
+type WorkDetailCategory = 'tools' | 'design' | 'photography';
+type WorkEntry =
+  | CollectionEntry<'tools'>
+  | CollectionEntry<'design'>
+  | CollectionEntry<'photography'>;
+
+export async function getStaticPaths() {
+  const [tools, design, photography] = await Promise.all([
+    getVisibleTools(),
+    getVisibleDesign(),
+    getVisiblePhotography(),
+  ]);
+
+  return [
+    ...tools.map((entry) => ({
+      params: { category: 'tools', slug: getEntrySlug(entry) },
+      props: { category: 'tools' as const, entry },
+    })),
+    ...design.map((entry) => ({
+      params: { category: 'design', slug: getEntrySlug(entry) },
+      props: { category: 'design' as const, entry },
+    })),
+    ...photography.map((entry) => ({
+      params: { category: 'photography', slug: getEntrySlug(entry) },
+      props: { category: 'photography' as const, entry },
+    })),
+  ];
+}
+
+interface Props {
+  category: WorkDetailCategory;
+  entry: WorkEntry;
+}
+
+const { category, entry } = Astro.props;
+const slug = getEntrySlug(entry);
+const { Content } = await render(entry);
+const categoryMeta = WORK_CATEGORY_META[category];
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') || 'https://zyreny.com';
+const ogImage = entry.data.ogImage || `/og/${category}-${slug}.png`;
+
+const STATUS_LABELS: Record<string, string> = {
+  active: '運行中',
+  maintained: '維護中',
+  archived: '已封存',
+};
+
+const creativeWorkLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: entry.data.title,
+  description: entry.data.summary,
+  dateCreated: entry.data.date.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: siteSettings.author,
+    url: siteOrigin,
+  },
+  image: ogImage.startsWith('http') ? ogImage : new URL(ogImage, siteOrigin).toString(),
+};
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  ogImage={ogImage}
+  jsonLd={creativeWorkLd}
+  isDraft={entry.data.draft}
+  publishAt={entry.data.publishAt}
+>
+  <article class="work-detail container" data-pagefind-body>
+    <header class="work-detail-header">
+      <div class="work-breadcrumb muted">
+        <a href="/work">← 作品集</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/work/${category}`}>{categoryMeta.label}</a>
+      </div>
+
+      <h1 class="work-detail-title">{entry.data.title}</h1>
+      {entry.data.summary && <p class="work-detail-lead muted">{entry.data.summary}</p>}
+
+      <dl class="work-spec-grid">
+        <div class="work-spec-item">
+          <dt>日期</dt>
+          <dd>{formatDateZh(entry.data.date)}</dd>
+        </div>
+
+        {
+          category === 'tools' && (
+            <>
+              <div class="work-spec-item">
+                <dt>狀態</dt>
+                <dd>{STATUS_LABELS[(entry as CollectionEntry<'tools'>).data.status]}</dd>
+              </div>
+              {(entry as CollectionEntry<'tools'>).data.stack.length > 0 && (
+                <div class="work-spec-item">
+                  <dt>技術棧</dt>
+                  <dd>{(entry as CollectionEntry<'tools'>).data.stack.join(' · ')}</dd>
+                </div>
+              )}
+            </>
+          )
+        }
+
+        {
+          category === 'design' && (
+            <>
+              {(entry as CollectionEntry<'design'>).data.purpose && (
+                <div class="work-spec-item">
+                  <dt>用途</dt>
+                  <dd>{(entry as CollectionEntry<'design'>).data.purpose}</dd>
+                </div>
+              )}
+              {(entry as CollectionEntry<'design'>).data.client && (
+                <div class="work-spec-item">
+                  <dt>委託方</dt>
+                  <dd>{(entry as CollectionEntry<'design'>).data.client}</dd>
+                </div>
+              )}
+              {(entry as CollectionEntry<'design'>).data.software.length > 0 && (
+                <div class="work-spec-item">
+                  <dt>軟體</dt>
+                  <dd>{(entry as CollectionEntry<'design'>).data.software.join(' · ')}</dd>
+                </div>
+              )}
+            </>
+          )
+        }
+
+        {
+          category === 'photography' && (
+            <>
+              {(entry as CollectionEntry<'photography'>).data.location && (
+                <div class="work-spec-item">
+                  <dt>地點</dt>
+                  <dd>{(entry as CollectionEntry<'photography'>).data.location}</dd>
+                </div>
+              )}
+              {(entry as CollectionEntry<'photography'>).data.gear && (
+                <div class="work-spec-item">
+                  <dt>器材</dt>
+                  <dd>{(entry as CollectionEntry<'photography'>).data.gear}</dd>
+                </div>
+              )}
+            </>
+          )
+        }
+      </dl>
+
+      {
+        category === 'tools' && (
+          <div class="tool-links">
+            {(entry as CollectionEntry<'tools'>).data.url && (
+              <a
+                href={(entry as CollectionEntry<'tools'>).data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                前往體驗 ↗
+              </a>
+            )}
+            {(entry as CollectionEntry<'tools'>).data.repo && (
+              <a
+                href={(entry as CollectionEntry<'tools'>).data.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn"
+              >
+                GitHub 原始碼 ↗
+              </a>
+            )}
+          </div>
+        )
+      }
+
+      {
+        entry.data.cover && (
+          <figure class="work-hero-media" data-parallax="24">
+            <Picture
+              src={entry.data.cover}
+              alt={entry.data.coverAlt || entry.data.title}
+              widths={[480, 960, 1600]}
+              sizes="(max-width: 768px) 100vw, 1080px"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        )
+      }
+    </header>
+
+    {
+      category === 'photography' && (
+        <LightboxGallery
+          items={(entry as CollectionEntry<'photography'>).data.photos}
+          showExif={true}
+          columns={2}
+        />
+      )
+    }
+
+    {
+      category === 'design' && (
+        <LightboxGallery
+          items={(entry as CollectionEntry<'design'>).data.images}
+          showExif={false}
+          columns={2}
+        />
+      )
+    }
+
+    <div class="work-prose prose">
+      <Content />
+    </div>
+
+    {
+      entry.data.tags.length > 0 && (
+        <div class="work-tags">
+          {entry.data.tags.map((tag) => (
+            <span class="tag">#{tag}</span>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="work-footer-bar">
+      <EngagementBar contentId={`${category}/${slug}`} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .work-detail {
+    padding-top: var(--space-7);
+  }
+
+  .work-detail-header {
+    margin-bottom: var(--space-7);
+  }
+
+  .work-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .work-breadcrumb a {
+    text-decoration: none;
+  }
+
+  .work-breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .work-detail-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    max-width: 24ch;
+  }
+
+  .work-detail-lead {
+    margin-top: 1rem;
+    font-size: 1.08rem;
+    max-width: 60ch;
+  }
+
+  .work-spec-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 2.5rem;
+    margin-top: 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .work-spec-item dt {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .work-spec-item dd {
+    margin-top: 0.25rem;
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+
+  .tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .work-hero-media {
+    margin-top: 2.25rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .work-hero-media :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .work-prose {
+    max-width: var(--prose-width);
+  }
+
+  .work-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .work-footer-bar {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+</style>

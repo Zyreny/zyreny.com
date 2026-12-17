@@ -1,0 +1,74 @@
+---
+import { WORK_CATEGORY_META, type WorkCategory } from '../../lib/content';
+
+interface Props {
+  active?: WorkCategory | 'all';
+  counts: Record<WorkCategory | 'all', number>;
+}
+
+const { active = 'all', counts } = Astro.props;
+
+const tabs: Array<{ key: WorkCategory | 'all'; label: string; href: string }> = [
+  { key: 'all', label: '全部', href: '/work' },
+  { key: 'tools', label: WORK_CATEGORY_META.tools.label, href: '/work/tools' },
+  { key: 'design', label: WORK_CATEGORY_META.design.label, href: '/work/design' },
+  { key: 'photography', label: WORK_CATEGORY_META.photography.label, href: '/work/photography' },
+  { key: 'articles', label: WORK_CATEGORY_META.articles.label, href: '/work/articles' },
+];
+---
+
+<nav class="work-filter" aria-label="作品類別篩選">
+  {
+    tabs.map((tab) => (
+      <a
+        href={tab.href}
+        class:list={['filter-pill', { active: active === tab.key }]}
+        aria-current={active === tab.key ? 'page' : undefined}
+      >
+        <span>{tab.label}</span>
+        <span class="filter-count">{counts[tab.key]}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .work-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  .filter-pill.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  .filter-count {
+    font-size: 0.76rem;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

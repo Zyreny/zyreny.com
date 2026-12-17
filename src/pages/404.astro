@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="找不到頁面（404）" noindex={true}>
+  <section class="not-found container">
+    <span class="eyebrow">ERROR 404</span>
+    <h1>找不到這個頁面</h1>
+    <p class="muted">
+      你造訪的網址可能已搬遷、不存在，或是屬於舊版網站已封存的連結。
+    </p>
+    <div class="not-found-actions">
+      <a href="/" class="btn btn-primary">回到首頁</a>
+      <a href="/work" class="btn">瀏覽作品集</a>
+      <a href="/articles" class="btn">閱讀文章</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(5rem, 14vh, 9rem);
+    max-width: 640px;
+  }
+  .not-found h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+  }
+  .not-found p {
+    margin-top: 1rem;
+  }
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDateZh, getEntrySlug, isScheduledFuture, slugifyTaxonomy } from '../../lib/content';
+import { estimateReadingTime } from '../../lib/reading-time';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const slug = getEntrySlug(article);
+const reading = estimateReadingTime(article.body || '');
+const isFuture = isScheduledFuture(article.data);
+---
+
+<article class="article-row" data-reveal>
+  <a href={`/articles/${slug}`} class="article-row-link">
+    <div class="article-row-meta muted">
+      <time datetime={article.data.date.toISOString()}>
+        {formatDateZh(article.data.date)}
+      </time>
+      <span aria-hidden="true">·</span>
+      <span>約 {reading.minutes} 分鐘閱讀</span>
+      {article.data.series && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span class="article-series-label">{article.data.series.name}</span>
+        </>
+      )}
+      {article.data.draft && <span class="badge-draft">草稿</span>}
+      {!article.data.draft && isFuture && <span class="badge-draft">排程</span>}
+    </div>
+
+    <h3 class="article-row-title">{article.data.title}</h3>
+    {article.data.summary && <p class="article-row-summary muted">{article.data.summary}</p>}
+  </a>
+
+  {
+    article.data.tags.length > 0 && (
+      <div class="article-row-tags">
+        {article.data.tags.map((tag) => (
+          <a href={`/articles/tags/${slugifyTaxonomy(tag)}`} class="tag">
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .article-row {
+    padding-block: 1.55rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-row:first-child {
+    padding-top: 0;
+  }
+
+  .article-row-link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .article-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .article-series-label {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .article-row-title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.15rem, 1.8vw, 1.32rem);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .article-row-link:hover .article-row-title {
+    color: var(--color-accent);
+  }
+
+  .article-row-summary {
+    margin-top: 0.45rem;
+    font-size: 0.94rem;
+    max-width: 66ch;
+  }
+
+  .article-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+  }
+</style>

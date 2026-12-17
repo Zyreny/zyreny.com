@@ -5,14 +5,28 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
+# Dependencies & build outputs
 node_modules
 dist
 dist-ssr
+.astro
+.wrangler
+.cache
+
+# Generated build-time artifacts
+public/og/
+public/schedule.json
+public/pagefind/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+.dev.vars
 *.local
 
-# Editor directories and files
+# Editor & OS directories
 .vscode/*
 !.vscode/extensions.json
 .idea
