@@ -1,17 +1,23 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ArticleCard from '../../../components/article/ArticleCard.astro';
-import ArticleFilter from '../../../components/article/ArticleFilter.astro';
-import TagSearch from '../../../components/article/TagSearch.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ArticleCard from "../../../components/article/ArticleCard.astro";
+import ArticleFilter from "../../../components/article/ArticleFilter.astro";
+import TagSearch from "../../../components/article/TagSearch.astro";
 import {
   ARTICLE_CATEGORY_META,
   getArticleTagMap,
   getVisibleArticles,
   type ArticleCategory,
-} from '../../../lib/content';
+} from "../../../lib/content";
 
 export async function getStaticPaths() {
-  const categories: ArticleCategory[] = ['report', 'opinion', 'art', 'tech', 'essay'];
+  const categories: ArticleCategory[] = [
+    "report",
+    "opinion",
+    "art",
+    "tech",
+    "essay",
+  ];
   return categories.map((category) => ({
     params: { category },
   }));
@@ -27,19 +33,18 @@ const sortedTags = Array.from(tagMap.entries())
   .sort((a, b) => b[1].length - a[1].length)
   .map(([tag, list]) => ({ tag, count: list.length }));
 
-const categoryCounts: Record<ArticleCategory | 'all', number> = {
+const categoryCounts: Record<ArticleCategory | "all", number> = {
   all: allArticles.length,
-  report: allArticles.filter((a) => a.data.category === 'report').length,
-  opinion: allArticles.filter((a) => a.data.category === 'opinion').length,
-  art: allArticles.filter((a) => a.data.category === 'art').length,
-  tech: allArticles.filter((a) => a.data.category === 'tech').length,
-  essay: allArticles.filter((a) => a.data.category === 'essay').length,
+  report: allArticles.filter((a) => a.data.category === "report").length,
+  opinion: allArticles.filter((a) => a.data.category === "opinion").length,
+  art: allArticles.filter((a) => a.data.category === "art").length,
+  tech: allArticles.filter((a) => a.data.category === "tech").length,
+  essay: allArticles.filter((a) => a.data.category === "essay").length,
 };
 ---
 
 <BaseLayout title={`文章：${meta.label}`} description={meta.description}>
   <section class="page-head container">
-    <span class="eyebrow">ARTICLES / {category.toUpperCase()}</span>
     <h1>{meta.label}</h1>
     <p class="muted page-lead">{meta.description}</p>
   </section>
@@ -48,31 +53,27 @@ const categoryCounts: Record<ArticleCategory | 'all', number> = {
     <ArticleFilter active={category} counts={categoryCounts} />
   </section>
 
-  {
-    filtered.length > 0 && (
-      <section class="container tags-strip">
-        <TagSearch tags={sortedTags} totalArticles={filtered.length} />
-      </section>
-    )
-  }
+  {filtered.length > 0 && (
+    <section class="container tags-strip">
+      <TagSearch tags={sortedTags} totalArticles={filtered.length} />
+    </section>
+  )}
 
   <section class="container articles-main">
-    {
-      filtered.length > 0 ? (
-        <>
-          <div class="article-list" data-reveal-group data-article-list>
-            {filtered.map((article, idx) => (
-              <ArticleCard article={article} index={idx} />
-            ))}
-          </div>
-          <p class="article-search-empty muted" data-article-search-empty hidden>
-            此分類下找不到符合關鍵字的文章。
-          </p>
-        </>
-      ) : (
-        <p class="muted">此分類目前尚無已發佈文章。</p>
-      )
-    }
+    {filtered.length > 0 ? (
+      <>
+        <div class="article-list" data-reveal-group data-article-list>
+          {filtered.map((article, idx) => (
+            <ArticleCard article={article} index={idx} />
+          ))}
+        </div>
+        <p class="article-search-empty muted" data-article-search-empty hidden>
+          此分類下找不到符合關鍵字的文章。
+        </p>
+      </>
+    ) : (
+      <p class="muted">此分類目前尚無已發佈文章。</p>
+    )}
   </section>
 </BaseLayout>
 

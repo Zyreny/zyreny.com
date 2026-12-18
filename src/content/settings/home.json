@@ -1,24 +1,26 @@
 {
-  "heroEyebrow": "PORTFOLIO & JOURNAL",
   "heroHeading": "Zyreny",
   "marqueeRow1": [
-    "WEB ENGINEERING",
-    "UI/UX DESIGN",
-    "EDITORIAL PHOTOGRAPHY",
-    "DEEP REPORTING"
+    "PSYCHOLOGY",
+    "PHILOSOPHY",
+    "SOCIOLOGY",
+    "PHARMACOLOGY",
+    "ECONOMICS",
+    "ART & DESIGN"
   ],
   "marqueeRow2": [
-    "ASTRO",
-    "CLOUDFLARE EDGE",
-    "DESIGN TOKENS",
-    "MINIMALIST CRAFT",
+    "MENTAL HEALTH",
+    "NEURODIVERSITY",
+    "EDUCATION",
+    "PHOTOGRAPHY",
+    "WEB DEVELOPMENT",
     "ZYRENY"
   ],
   "disciplines": {
-    "tools": "網頁應用、開發工具與實驗性程式作品。",
-    "design": "視覺識別、海報排版與 UI/UX 設計作品。",
-    "photography": "以系列策展的紀實與街頭影像記錄。",
-    "articles": "精選的學術報告、專題研究與深度報導文章。"
+    "tools": "網頁應用、小工具與實驗性程式作品。",
+    "design": "平面設計、視覺識別、海報排版與介面設計作品。",
+    "photography": "以系列策展的影像記錄與視覺敘事。",
+    "articles": "涵蓋報導、觀點、藝術、技術與隨筆的專題與筆記。"
   },
   "featuredWorkLimit": 6,
   "latestArticleLimit": 4,

@@ -1,8 +1,12 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ArticleCard from '../../../components/article/ArticleCard.astro';
-import { getArticleTagMap, getVisibleArticles, slugifyTaxonomy } from '../../../lib/content';
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ArticleCard from "../../../components/article/ArticleCard.astro";
+import {
+  getArticleTagMap,
+  getVisibleArticles,
+  slugifyTaxonomy,
+} from "../../../lib/content";
 
 export async function getStaticPaths() {
   const articles = await getVisibleArticles();
@@ -16,7 +20,7 @@ export async function getStaticPaths() {
 
 interface Props {
   tag: string;
-  items: CollectionEntry<'articles'>[];
+  items: CollectionEntry<"articles">[];
 }
 
 const { tag, items } = Astro.props;
@@ -24,15 +28,18 @@ const { tag, items } = Astro.props;
 
 <BaseLayout title={`標籤：#${tag}`} description={`所有標記 #${tag} 的文章。`}>
   <section class="page-head container">
-    <a href="/articles" class="back-link muted">← 返回所有文章</a>
-    <span class="eyebrow">TAG</span>
+    <a href="/articles" class="back-link muted">
+      ← 返回所有文章
+    </a>
     <h1>#{tag}</h1>
     <p class="muted">共 {items.length} 篇文章</p>
   </section>
 
   <section class="container">
     <div class="article-list">
-      {items.map((article) => <ArticleCard article={article} />)}
+      {items.map((article) => (
+        <ArticleCard article={article} />
+      ))}
     </div>
   </section>
 </BaseLayout>

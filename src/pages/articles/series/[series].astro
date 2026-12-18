@@ -1,8 +1,12 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ArticleCard from '../../../components/article/ArticleCard.astro';
-import { getSeriesGroups, getVisibleArticles, slugifyTaxonomy } from '../../../lib/content';
+import type { CollectionEntry } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ArticleCard from "../../../components/article/ArticleCard.astro";
+import {
+  getSeriesGroups,
+  getVisibleArticles,
+  slugifyTaxonomy,
+} from "../../../lib/content";
 
 export async function getStaticPaths() {
   const articles = await getVisibleArticles();
@@ -16,23 +20,29 @@ export async function getStaticPaths() {
 
 interface Props {
   seriesName: string;
-  items: CollectionEntry<'articles'>[];
+  items: CollectionEntry<"articles">[];
 }
 
 const { seriesName, items } = Astro.props;
 ---
 
-<BaseLayout title={`系列：${seriesName}`} description={`「${seriesName}」系列文章目錄。`}>
+<BaseLayout
+  title={`系列：${seriesName}`}
+  description={`「${seriesName}」系列文章目錄。`}
+>
   <section class="page-head container">
-    <a href="/articles" class="back-link muted">← 返回所有文章</a>
-    <span class="eyebrow">SERIES</span>
+    <a href="/articles" class="back-link muted">
+      ← 返回所有文章
+    </a>
     <h1>{seriesName}</h1>
     <p class="muted">依序閱讀共 {items.length} 篇文章</p>
   </section>
 
   <section class="container">
     <div class="article-list">
-      {items.map((article) => <ArticleCard article={article} />)}
+      {items.map((article) => (
+        <ArticleCard article={article} />
+      ))}
     </div>
   </section>
 </BaseLayout>

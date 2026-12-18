@@ -1,22 +1,22 @@
 ---
-import { socialSettings } from '../../lib/settings';
+import { socialSettings } from "../../lib/settings";
 
 const visibleLinks = socialSettings.links.filter((l) => l.visible);
 
 function getHandleHint(platform: string, url: string): string {
-  if (platform === 'email' || url.startsWith('mailto:')) {
-    return url.replace(/^mailto:/i, '');
+  if (platform === "email" || url.startsWith("mailto:")) {
+    return url.replace(/^mailto:/i, "");
   }
   try {
     const parsed = new URL(url);
-    const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, '');
-    if (platform === 'bluesky' && cleanPath.startsWith('profile/')) {
-      return `@${cleanPath.slice('profile/'.length)}`;
+    const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, "");
+    if (platform === "bluesky" && cleanPath.startsWith("profile/")) {
+      return `@${cleanPath.slice("profile/".length)}`;
     }
     if (cleanPath) {
-      return `@${cleanPath.split('/')[0]}`;
+      return `@${cleanPath.split("/")[0]}`;
     }
-    return parsed.hostname.replace(/^www\./, '');
+    return parsed.hostname.replace(/^www\./, "");
   } catch {
     return url;
   }
@@ -28,72 +28,121 @@ function getHandleHint(platform: string, url: string): string {
     <div class="contact-glow" data-parallax="26" aria-hidden="true"></div>
 
     <div class="contact-header">
-      <span class="eyebrow">CONTACT</span>
       <h2>{socialSettings.contactHeading}</h2>
-      {socialSettings.contactNote && <p class="muted">{socialSettings.contactNote}</p>}
+      {socialSettings.contactNote && (
+        <p class="muted">{socialSettings.contactNote}</p>
+      )}
     </div>
 
     <div class="contact-grid">
-      {
-        visibleLinks.map((link) => {
-          const isExternal = !link.url.startsWith('mailto:');
-          const p = link.platform.toLowerCase();
-          const hint = getHandleHint(p, link.url);
-          return (
-            <a
-              href={link.url}
-              target={isExternal ? '_blank' : undefined}
-              rel={isExternal ? 'noopener noreferrer' : undefined}
-              class="contact-tile"
-              data-magnetic
-            >
-              <span class="contact-tile-top">
-                <span class="contact-icon" aria-hidden="true">
-                  {p === 'email' && (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <rect width="20" height="16" x="2" y="4" rx="2" />
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                  )}
-                  {p === 'telegram' && (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m22 2-7 20-4-9-9-4Z" />
-                      <path d="M22 2 11 13" />
-                    </svg>
-                  )}
-                  {p === 'instagram' && (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                    </svg>
-                  )}
-                  {p === 'x' && (
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  )}
-                  {p === 'bluesky' && (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z" />
-                    </svg>
-                  )}
-                  {!['email', 'telegram', 'instagram', 'x', 'bluesky'].includes(p) && (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                      <path d="M2 12h20" />
-                    </svg>
-                  )}
-                </span>
-                <span class="contact-tile-arrow" aria-hidden="true">↗</span>
+      {visibleLinks.map((link) => {
+        const isExternal = !link.url.startsWith("mailto:");
+        const p = link.platform.toLowerCase();
+        const hint = getHandleHint(p, link.url);
+        return (
+          <a
+            href={link.url}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            class="contact-tile"
+            data-magnetic
+          >
+            <span class="contact-tile-top">
+              <span class="contact-icon" aria-hidden="true">
+                {p === "email" && (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                )}
+                {p === "telegram" && (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+                )}
+                {p === "instagram" && (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                )}
+                {p === "x" && (
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                )}
+                {p === "bluesky" && (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z" />
+                  </svg>
+                )}
+                {!["email", "telegram", "instagram", "x", "bluesky"].includes(
+                  p,
+                ) && (
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                    <path d="M2 12h20" />
+                  </svg>
+                )}
               </span>
-              <span class="contact-tile-label">{link.label}</span>
-              <span class="contact-tile-hint muted mono">{hint}</span>
-            </a>
-          );
-        })
-      }
+              <span class="contact-tile-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+            <span class="contact-tile-label">{link.label}</span>
+            <span class="contact-tile-hint muted mono">{hint}</span>
+          </a>
+        );
+      })}
     </div>
   </div>
 </section>
@@ -114,7 +163,11 @@ function getHandleHint(platform: string, url: string): string {
   }
 
   .contact-card:hover {
-    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 42%,
+      var(--color-border)
+    );
   }
 
   .contact-glow {
@@ -172,7 +225,11 @@ function getHandleHint(platform: string, url: string): string {
 
   .contact-tile:hover {
     border-color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 6%,
+      var(--color-surface)
+    );
   }
 
   .contact-tile-top {
@@ -191,7 +248,9 @@ function getHandleHint(platform: string, url: string): string {
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-text) 5%, transparent);
     color: var(--color-text);
-    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
   }
 
   .contact-tile:hover .contact-icon {
@@ -202,7 +261,9 @@ function getHandleHint(platform: string, url: string): string {
   .contact-tile-arrow {
     font-size: 0.95rem;
     color: var(--color-text-muted);
-    transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) ease;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) ease;
   }
 
   .contact-tile:hover .contact-tile-arrow {

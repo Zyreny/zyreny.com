@@ -6,6 +6,7 @@
     opacity: 0;
     transform: translate3d(0, calc(18px * var(--motion-scale)), 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -82,6 +83,7 @@
 /* 4b. 捲動驅動雙向動態文字帶（瑞士極簡風格） */
 .scroll-marquee {
   position: relative;
+  flex-shrink: 0;
   overflow: hidden;
   padding-block: 1.5rem;
   border-top: 1px solid var(--color-border);
@@ -97,7 +99,7 @@
   will-change: transform;
 }
 
-.marquee-row + .marquee-row {
+.marquee-row+.marquee-row {
   margin-top: 0.65rem;
 }
 
@@ -136,12 +138,15 @@
     transform: translateY(-100%);
     opacity: 0;
   }
+
   30% {
     opacity: 1;
   }
+
   75% {
     opacity: 1;
   }
+
   100% {
     transform: translateY(120%);
     opacity: 0;
@@ -158,19 +163,32 @@
 }
 
 @keyframes fade-out-subtle {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes fade-in-subtle {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-main {
     animation: none !important;
   }
+
   [data-reveal],
   [data-reveal-kind="mask"],
   [data-reveal-kind="line"],
@@ -182,6 +200,7 @@
     filter: none !important;
     transition: none !important;
   }
+
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;

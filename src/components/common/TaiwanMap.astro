@@ -1,0 +1,129 @@
+---
+import { getTaiwanMainIslandMap } from '../../lib/taiwan-map';
+
+interface Props {
+  highlight?: string;
+  class?: string;
+  idPrefix?: string;
+}
+
+const {
+  highlight = '66000',
+  class: className = '',
+  idPrefix = 'tw-map',
+} = Astro.props;
+
+const map = getTaiwanMainIslandMap(highlight);
+const glowId = `${idPrefix}-glow`;
+---
+
+<svg
+  class:list={['taiwan-map', className]}
+  viewBox={map.viewBox}
+  width={map.width}
+  height={map.height}
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <filter id={glowId} x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g class="taiwan-map-counties">
+    {map.counties.map((county) =>
+      county.isHighlighted ? (
+        <path
+          class="taiwan-county is-highlighted"
+          d={county.d}
+          fill-rule="evenodd"
+          filter={`url(#${glowId})`}
+        />
+      ) : (
+        <path
+          class="taiwan-county"
+          d={county.d}
+          fill-rule="evenodd"
+        />
+      )
+    )}
+  </g>
+
+  {map.highlightCentroid && (
+    <g
+      class="taiwan-beacon"
+      transform={`translate(${map.highlightCentroid.x}, ${map.highlightCentroid.y})`}
+    >
+      <circle class="taiwan-beacon-ring" r="7.5" />
+      <circle class="taiwan-beacon-dot" r="2.6" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .taiwan-map {
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .taiwan-county {
+    fill: color-mix(in srgb, var(--color-text) 3.5%, transparent);
+    stroke: color-mix(in srgb, var(--color-text) 13%, transparent);
+    stroke-width: 0.75;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .taiwan-county.is-highlighted {
+    fill: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    stroke: color-mix(in srgb, var(--color-accent) 82%, transparent);
+    stroke-width: 1.4;
+    pointer-events: none;
+  }
+
+  .taiwan-beacon {
+    pointer-events: none;
+  }
+
+  .taiwan-beacon-dot {
+    fill: var(--color-accent);
+  }
+
+  .taiwan-beacon-ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1;
+    opacity: 0.5;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: tw-beacon-pulse 2.8s var(--ease-out) infinite;
+  }
+
+  @keyframes tw-beacon-pulse {
+    0% {
+      transform: scale(0.45);
+      opacity: 0.75;
+    }
+    70%,
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .taiwan-beacon-ring {
+      animation: none;
+      opacity: 0.35;
+    }
+  }
+</style>

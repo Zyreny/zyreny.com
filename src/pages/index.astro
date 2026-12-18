@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkCard from "../components/work/WorkCard.astro";
 import ArticleCard from "../components/article/ArticleCard.astro";
 import ContactSection from "../components/home/ContactSection.astro";
+import TaiwanMap from "../components/common/TaiwanMap.astro";
 import {
   getAllWorks,
   getFeaturedWorks,
@@ -31,7 +32,8 @@ const disciplines: Array<{
     key,
     index: String(idx + 1).padStart(2, "0"),
     label: WORK_CATEGORY_META[key].label,
-    desc: homeSettings.disciplines?.[key] || WORK_CATEGORY_META[key].description,
+    desc:
+      homeSettings.disciplines?.[key] || WORK_CATEGORY_META[key].description,
     count: allWorks.filter((w) => w.category === key).length,
   }),
 );
@@ -42,74 +44,68 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
 ---
 
 <BaseLayout description={siteSettings.description}>
-  <section class="hero" data-hero-stage>
-    <div class="hero-grid" data-hero-grid aria-hidden="true"></div>
-    <div
-      class="hero-accent-orb"
-      data-parallax="52"
-      data-parallax-x="-28"
-      aria-hidden="true"
-    ></div>
-    <div class="hero-ring" data-hero-orb-secondary aria-hidden="true"></div>
+  <div class="hero-fold">
+    <section class="hero" data-hero-stage>
+      <div class="hero-grid" data-hero-grid aria-hidden="true"></div>
+      <div
+        class="hero-accent-orb"
+        data-parallax="52"
+        data-parallax-x="-28"
+        aria-hidden="true"
+      ></div>
+      <div class="hero-ring" data-hero-orb-secondary aria-hidden="true"></div>
 
-    <div class="container hero-container">
-      <div class="hero-inner">
-        <div class="hero-meta-row">
-          {homeSettings.heroEyebrow && (
-            <span class="eyebrow">{homeSettings.heroEyebrow}</span>
-          )}
+      <div class="container hero-container">
+        <div class="hero-inner">
           {profileSettings.location && (
-            <span class="hero-status">
-              <span class="hero-status-dot" aria-hidden="true"></span>
-              {profileSettings.location}
-            </span>
+            <div class="hero-map" aria-hidden="true">
+              <div class="hero-map-parallax" data-parallax="22">
+                <TaiwanMap class="hero-taiwan-map" idPrefix="hero-tw" />
+              </div>
+            </div>
           )}
-        </div>
 
-        <div data-hero-layer="title">
-          <h1 class="hero-title">
-            <span>{homeSettings.heroHeading}</span>
-            {profileSettings.tagline && (
-              <span class="hero-tagline">{profileSettings.tagline}</span>
-            )}
-          </h1>
-        </div>
+          <div data-hero-layer="title">
+            <h1 class="hero-title">
+              <span>{homeSettings.heroHeading}</span>
+              {profileSettings.tagline && (
+                <span class="hero-tagline">{profileSettings.tagline}</span>
+              )}
+            </h1>
+          </div>
 
-        <div data-hero-layer="bio">
-          <p class="hero-bio muted">
-            {profileSettings.shortBio}
-          </p>
-        </div>
+          <div data-hero-layer="bio">
+            <p class="hero-bio muted">{profileSettings.shortBio}</p>
+          </div>
 
-        <div data-hero-layer="actions">
-          <div class="hero-actions">
-            <a href="/about" class="btn btn-primary" data-magnetic>
-              <span>關於我與經歷</span>
-              <span class="btn-arrow" aria-hidden="true">
-                →
-              </span>
-            </a>
-            <a href="/work" class="btn" data-magnetic>
-              <span>瀏覽作品集</span>
-            </a>
-            <a href="/articles" class="btn" data-magnetic>
-              <span>閱讀文章</span>
-            </a>
+          <div data-hero-layer="actions">
+            <div class="hero-actions">
+              <a href="/about" class="btn btn-primary" data-magnetic>
+                <span>關於我與經歷</span>
+                <span class="btn-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+              <a href="/work" class="btn" data-magnetic>
+                <span>瀏覽作品集</span>
+              </a>
+              <a href="/articles" class="btn" data-magnetic>
+                <span>閱讀文章</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="hero-scroll-cue" data-hero-scroll-cue aria-hidden="true">
-        <span class="scroll-cue-label mono">SCROLL</span>
-        <span class="scroll-cue-track">
-          <span class="scroll-cue-line"></span>
-        </span>
+        <div class="hero-scroll-cue" data-hero-scroll-cue aria-hidden="true">
+          <span class="scroll-cue-label mono">SCROLL</span>
+          <span class="scroll-cue-track">
+            <span class="scroll-cue-line"></span>
+          </span>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  {
-    hasMarquee && (
+    {hasMarquee && (
       <section class="scroll-marquee" data-scroll-marquee aria-hidden="true">
         {marqueeRow1.length > 0 && (
           <div class="marquee-row marquee-row-accent" data-marquee-row="left">
@@ -140,8 +136,8 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
           </div>
         )}
       </section>
-    )
-  }
+    )}
+  </div>
 
   <section class="home-section container">
     <div class="section-header" data-reveal data-scroll-heading>
@@ -233,11 +229,20 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
 </BaseLayout>
 
 <style>
+  .hero-fold {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 65px);
+    min-height: calc(100svh - 65px);
+  }
+
   .hero {
     position: relative;
-    padding-block: clamp(4.5rem, 11vw, 7.5rem) clamp(3.5rem, 7vw, 5.5rem);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(1.75rem, 4.5vw, 3rem) clamp(4.5rem, 9vw, 6.75rem);
     overflow: hidden;
-    margin-bottom: 11.5%;
   }
 
   .hero-grid {
@@ -313,7 +318,26 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
   }
 
   .hero-inner {
+    position: relative;
     max-width: 740px;
+  }
+
+  .hero-inner > :not(.hero-map) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-map {
+    position: absolute;
+    top: -2.75rem;
+    right: clamp(-5.5rem, -5vw, -2.25rem);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-map-parallax :global(.hero-taiwan-map) {
+    height: clamp(340px, 48svh, 430px);
+    width: auto;
   }
 
   .hero-meta-row {
@@ -349,7 +373,7 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
     letter-spacing: -0.04em;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 1.3rem;
   }
 
   .hero-tagline {
@@ -505,6 +529,13 @@ const hasMarquee = marqueeRow1.length > 0 || marqueeRow2.length > 0;
   }
 
   @media (max-width: 760px) {
+    .hero-map {
+      top: -1.25rem;
+      right: -0.75rem;
+    }
+    .hero-map-parallax :global(.hero-taiwan-map) {
+      height: clamp(250px, 42svh, 320px);
+    }
     .hero-scroll-cue {
       display: none;
     }

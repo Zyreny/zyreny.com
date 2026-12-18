@@ -50,7 +50,7 @@ singletons:
       - { name: shortBio, label: 首頁簡短自介, widget: text }
       - { name: longBio, label: 關於頁完整自介（支援 Markdown）, widget: markdown }
       - { name: interests, label: 興趣（關於頁獨立顯示）, widget: list, required: false }
-      - { name: focusAreas, label: 關注領域（關於頁獨立顯示）, widget: list, required: false }
+      - { name: focusAreas, label: 關注議題（關於頁獨立顯示）, widget: list, required: false }
 
   - name: experience
     label: 經歷時間軸
@@ -100,7 +100,6 @@ singletons:
     file: src/content/settings/home.json
     icon: home
     fields:
-      - { name: heroEyebrow, label: 頂部小標, widget: string, required: false }
       - { name: heroHeading, label: 主標題, widget: string }
       - { name: marqueeRow1, label: 跑馬燈第一行文字（留空則隱藏）, widget: list, required: false }
       - { name: marqueeRow2, label: 跑馬燈第二行文字（反方向捲動，留空則隱藏）, widget: list, required: false }

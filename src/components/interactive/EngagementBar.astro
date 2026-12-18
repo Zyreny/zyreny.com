@@ -43,6 +43,7 @@ const { contentId } = Astro.props;
       const setLikedState = (liked: boolean) => {
         if (!likeBtn) return;
         likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        likeBtn.setAttribute('title', liked ? '點擊取消喜歡' : '喜歡這篇內容');
         likeBtn.classList.toggle('is-liked', liked);
         if (likeLabel) likeLabel.textContent = liked ? '已喜歡' : '喜歡';
       };
@@ -66,10 +67,12 @@ const { contentId } = Astro.props;
         });
 
       likeBtn?.addEventListener('click', async () => {
-        if (likeBtn.getAttribute('aria-pressed') === 'true') return;
+        const isLiked = likeBtn.getAttribute('aria-pressed') === 'true';
         likeBtn.disabled = true;
         try {
-          const res = await fetch(`/api/likes/${id}`, { method: 'POST' });
+          const res = await fetch(`/api/likes/${id}`, {
+            method: isLiked ? 'DELETE' : 'POST',
+          });
           if (res.ok) {
             const data = await res.json();
             if (likesEl && typeof data.likes === 'number') {
@@ -136,5 +139,10 @@ const { contentId } = Astro.props;
 
   .like-btn.is-liked svg {
     fill: currentColor;
+  }
+
+  .like-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
   }
 </style>

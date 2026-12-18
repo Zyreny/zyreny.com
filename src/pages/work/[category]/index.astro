@@ -1,15 +1,20 @@
 ---
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import WorkCard from '../../../components/work/WorkCard.astro';
-import WorkFilter from '../../../components/work/WorkFilter.astro';
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import WorkCard from "../../../components/work/WorkCard.astro";
+import WorkFilter from "../../../components/work/WorkFilter.astro";
 import {
   getAllWorks,
   WORK_CATEGORY_META,
   type WorkCategory,
-} from '../../../lib/content';
+} from "../../../lib/content";
 
 export async function getStaticPaths() {
-  const categories: WorkCategory[] = ['tools', 'design', 'photography', 'articles'];
+  const categories: WorkCategory[] = [
+    "tools",
+    "design",
+    "photography",
+    "articles",
+  ];
   return categories.map((category) => ({
     params: { category },
   }));
@@ -20,18 +25,17 @@ const meta = WORK_CATEGORY_META[category];
 const allWorks = await getAllWorks();
 const filtered = allWorks.filter((w) => w.category === category);
 
-const counts: Record<WorkCategory | 'all', number> = {
+const counts: Record<WorkCategory | "all", number> = {
   all: allWorks.length,
-  tools: allWorks.filter((w) => w.category === 'tools').length,
-  design: allWorks.filter((w) => w.category === 'design').length,
-  photography: allWorks.filter((w) => w.category === 'photography').length,
-  articles: allWorks.filter((w) => w.category === 'articles').length,
+  tools: allWorks.filter((w) => w.category === "tools").length,
+  design: allWorks.filter((w) => w.category === "design").length,
+  photography: allWorks.filter((w) => w.category === "photography").length,
+  articles: allWorks.filter((w) => w.category === "articles").length,
 };
 ---
 
 <BaseLayout title={`作品集：${meta.label}`} description={meta.description}>
   <section class="page-head container">
-    <span class="eyebrow">WORK / {category.toUpperCase()}</span>
     <h1>{meta.label}</h1>
     <p class="muted page-lead">{meta.description}</p>
   </section>
@@ -39,17 +43,15 @@ const counts: Record<WorkCategory | 'all', number> = {
   <section class="container">
     <WorkFilter active={category} counts={counts} />
 
-    {
-      filtered.length > 0 ? (
-        <div class="work-grid" data-reveal-group data-parallax-stagger-grid>
-          {filtered.map((item, idx) => (
-            <WorkCard item={item} priority={idx < 2} />
-          ))}
-        </div>
-      ) : (
-        <p class="muted">此類別目前尚無作品。</p>
-      )
-    }
+    {filtered.length > 0 ? (
+      <div class="work-grid" data-reveal-group data-parallax-stagger-grid>
+        {filtered.map((item, idx) => (
+          <WorkCard item={item} priority={idx < 2} />
+        ))}
+      </div>
+    ) : (
+      <p class="muted">此類別目前尚無作品。</p>
+    )}
   </section>
 </BaseLayout>
 

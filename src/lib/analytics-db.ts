@@ -130,29 +130,24 @@ export async function recordContentLike(
 ): Promise<{ likes: number; liked: boolean; newlyLiked: boolean }> {
   const nowSec = Math.floor(Date.now() / 1000);
 
-  const existing = await db
-    .prepare('SELECT 1 AS ok FROM likes_seen WHERE id = ? AND visitor_hash = ?')
-    .bind(id, visitorHash)
-    .first<{ ok: number }>();
+  const insertRes = await db
+    .prepare(
+      'INSERT OR IGNORE INTO likes_seen (id, visitor_hash, created_at) VALUES (?, ?, ?)'
+    )
+    .bind(id, visitorHash, nowSec)
+    .run();
 
-  let newlyLiked = false;
+  const newlyLiked = Number(insertRes.meta?.changes ?? 0) > 0;
 
-  if (!existing) {
-    newlyLiked = true;
-    await db.batch([
-      db
-        .prepare(
-          'INSERT OR IGNORE INTO likes_seen (id, visitor_hash, created_at) VALUES (?, ?, ?)'
-        )
-        .bind(id, visitorHash, nowSec),
-      db
-        .prepare(
-          `INSERT INTO counters (id, views, likes, updated_at)
-           VALUES (?, 0, 1, ?)
-           ON CONFLICT(id) DO UPDATE SET likes = likes + 1, updated_at = excluded.updated_at`
-        )
-        .bind(id, nowSec),
-    ]);
+  if (newlyLiked) {
+    await db
+      .prepare(
+        `INSERT INTO counters (id, views, likes, updated_at)
+         VALUES (?, 0, 1, ?)
+         ON CONFLICT(id) DO UPDATE SET likes = likes + 1, updated_at = excluded.updated_at`
+      )
+      .bind(id, nowSec)
+      .run();
   }
 
   const counter = await db
@@ -164,5 +159,42 @@ export async function recordContentLike(
     likes: counter?.likes ?? 0,
     liked: true,
     newlyLiked,
+  };
+}
+
+export async function removeContentLike(
+  db: D1Database,
+  id: string,
+  visitorHash: string
+): Promise<{ likes: number; liked: boolean; removed: boolean }> {
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  const deleteRes = await db
+    .prepare('DELETE FROM likes_seen WHERE id = ? AND visitor_hash = ?')
+    .bind(id, visitorHash)
+    .run();
+
+  const removed = Number(deleteRes.meta?.changes ?? 0) > 0;
+
+  if (removed) {
+    await db
+      .prepare(
+        `UPDATE counters
+         SET likes = MAX(0, likes - 1), updated_at = ?
+         WHERE id = ?`
+      )
+      .bind(nowSec, id)
+      .run();
+  }
+
+  const counter = await db
+    .prepare('SELECT likes FROM counters WHERE id = ?')
+    .bind(id)
+    .first<{ likes: number }>();
+
+  return {
+    likes: counter?.likes ?? 0,
+    liked: false,
+    removed,
   };
 }
