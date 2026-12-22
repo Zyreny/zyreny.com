@@ -1,27 +1,27 @@
 {
   "items": [
     {
+      "type": "activity",
+      "title": "2026 第 24 屆同志大遊行",
+      "org": "",
+      "period": "2026/10/31",
+      "summary": "參與 2026 第 24 屆同志大遊行",
+      "url": ""
+    },
+    {
       "type": "education",
-      "title": "高中一年級自學生",
-      "org": "臺灣・臺中",
-      "period": "進行中",
-      "summary": "以自學方式跨領域探索心理學、諮商、哲學、社會學、經濟學、藥理學、藝術、平面設計、攝影與網頁開發，並長期關注心理健康、精神疾病、神經多樣性、多元族群、教育與藥物等議題。",
+      "title": "高中自學生",
+      "org": "",
+      "period": "2026/9 — 至今",
+      "summary": "",
       "url": ""
     },
     {
       "type": "activity",
-      "title": "個人網站 v2 架構重製",
-      "org": "zyreny.com",
-      "period": "2026 — 至今",
-      "summary": "以 Astro 與 Cloudflare 全端架構重新規劃個人品牌、作品集與視覺化後台工作流。",
-      "url": "https://zyreny.com"
-    },
-    {
-      "type": "other",
-      "title": "Zyruls 短網址與 API 專案",
-      "org": "獨立開發",
-      "period": "2025",
-      "summary": "從零打造支援自訂代碼、到期時間、密碼保護與 Open Graph 預覽的短網址服務。",
+      "title": "SITCON 2026",
+      "org": "",
+      "period": "2026/3/27",
+      "summary": "參與 SITCON 2026 學生計算機年會",
       "url": ""
     }
   ]
