@@ -33,6 +33,12 @@
       "label": "Bluesky",
       "url": "https://bsky.app/profile/zye.me",
       "visible": true
+    },
+    {
+      "platform": "github",
+      "label": "GitHub",
+      "url": "https://github.com/Zyreny",
+      "visible": true
     }
   ]
 }

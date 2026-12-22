@@ -84,7 +84,7 @@ zyreny.com/
 - **6 個 Singleton JSON**（`src/content/settings/`，由 `src/lib/settings.ts` 驗證）：
   - `profile.json`：名稱、標語、地點、頭像、短／長自介、**興趣（`interests[]`）**、**關注議題（`focusAreas[]`）**。
   - `experience.json`：經歷時間軸條目（`education` / `award` / `competition` / `activity` / `other`）。
-  - `social.json`：聯絡區塊文案與 5 個等大聯絡方式（`email`、`telegram`、`instagram`、`x`、`bluesky`）。
+  - `social.json`：聯絡區塊文案與 6 個等大聯絡方式（`email`、`telegram`、`instagram`、`x`、`bluesky`、`github`）。
   - `home.json`：首頁標語、**跑馬燈兩列文字（`marqueeRow1[]`、`marqueeRow2[]`）**、四大創作領域說明、精選作品排序。
   - `theme.json`：深淺色色票、字型與自訂字型檔、圓角、最大寬度、動畫強度（`motion.level`）。
   - `site.json`：站名、描述、預設 OG 圖、瀏覽去重時數（預設 6）、Cloudflare Web Analytics Token、版權。
@@ -119,7 +119,7 @@ zyreny.com/
 - **關於頁（`/about`）**：「興趣」與「關注議題」為兩個獨立區塊，下方接經歷時間軸與聯絡區塊。
 - **文章列表（`/articles`）**：提供 5 個大分類篩選，以及可同時即時搜尋**標題、摘要、標籤**的搜尋欄（`TagSearch.astro`）與全站 Pagefind 搜尋（`⌘K`）。
 - **文章頁目錄（TOC）**：隨滾動固定於螢幕上，桌面版位置偏低（`top: 8.5rem`），`.article-grid` 維持 `align-items: stretch` 以確保 sticky 生效；行動版為置頂折疊條（`top: 5rem`）。
-- **聯絡區塊（`ContactSection.astro`）**：所有聯絡方式（Email、Telegram、Instagram、X、Bluesky）採**相同大小卡片**並列，不將 Email 特別放大為主按鈕。
+- **聯絡區塊（`ContactSection.astro`）**：所有聯絡方式（Email、Telegram、Instagram、X、Bluesky、GitHub）採**相同大小卡片**並列，不將 Email 特別放大為主按鈕。
 
 ---
 

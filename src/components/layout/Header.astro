@@ -1,36 +1,48 @@
 ---
-import { siteSettings } from '../../lib/settings';
-import ThemeToggle from '../interactive/ThemeToggle.astro';
+import { siteSettings } from "../../lib/settings";
+import ThemeToggle from "../interactive/ThemeToggle.astro";
 
 const pathname = Astro.url.pathname;
 
 const navItems = [
-  { href: '/', label: '首頁', match: (p: string) => p === '/' },
-  { href: '/work', label: '作品', match: (p: string) => p.startsWith('/work') },
-  { href: '/articles', label: '文章', match: (p: string) => p.startsWith('/articles') },
-  { href: '/about', label: '關於', match: (p: string) => p.startsWith('/about') },
+  { href: "/", label: "首頁", match: (p: string) => p === "/" },
+  { href: "/work", label: "作品", match: (p: string) => p.startsWith("/work") },
+  {
+    href: "/articles",
+    label: "文章",
+    match: (p: string) => p.startsWith("/articles"),
+  },
+  {
+    href: "/about",
+    label: "關於",
+    match: (p: string) => p.startsWith("/about"),
+  },
 ];
 ---
 
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="brand" aria-label={`${siteSettings.title} 首頁`}>
-      <span class="brand-dot" aria-hidden="true"></span>
-      <span>{siteSettings.title}</span>
+      <img
+        src="/logo.svg"
+        alt={siteSettings.title}
+        class="brand-logo"
+        width="113"
+        height="22"
+        decoding="async"
+      />
     </a>
 
     <nav class="main-nav" aria-label="主導覽">
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            class:list={['nav-link', { active: item.match(pathname) }]}
-            aria-current={item.match(pathname) ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={["nav-link", { active: item.match(pathname) }]}
+          aria-current={item.match(pathname) ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
     </nav>
 
     <div class="header-actions">
@@ -42,7 +54,17 @@ const navItems = [
         aria-label="搜尋全站內容"
         title="搜尋（⌘K）"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
@@ -71,7 +93,11 @@ const navItems = [
     background: color-mix(in srgb, var(--color-bg) 86%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-bottom-color: color-mix(in srgb, var(--color-border) 85%, transparent);
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--color-border) 85%,
+      transparent
+    );
     box-shadow: 0 8px 30px -20px rgba(0, 0, 0, 0.2);
   }
 
@@ -86,24 +112,21 @@ const navItems = [
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    font-weight: 700;
-    font-size: 1.05rem;
-    letter-spacing: -0.02em;
     text-decoration: none;
+    flex-shrink: 0;
+    height: 100%;
   }
 
-  .brand-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease;
+  .brand-logo {
+    display: block;
+    height: 45%;
+    width: auto;
+    transition: transform var(--duration-fast) ease;
+    transform: translateY(2px);
   }
 
-  .brand:hover .brand-dot {
-    transform: scale(1.25);
-    box-shadow: 0 0 0 4px var(--color-accent-soft);
+  .brand:hover .brand-logo {
+    transform: translateY(2px) scale(1.06);
   }
 
   .main-nav {
@@ -164,7 +187,9 @@ const navItems = [
     color: var(--color-text-muted);
     font-size: 0.82rem;
     cursor: pointer;
-    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    transition:
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
   }
 
   .search-trigger:hover {
@@ -182,6 +207,9 @@ const navItems = [
   }
 
   @media (max-width: 640px) {
+    .brand-logo {
+      height: 19px;
+    }
     .search-trigger-label,
     .search-kbd {
       display: none;
